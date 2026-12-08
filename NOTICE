@@ -1,0 +1,19 @@
+ultraflow
+
+This plugin adapts ideas from the projects below. The skill and command text in skills/ and commands/ is written for ultraflow; no upstream file is copied verbatim. docs/skills-comparison.md records which ideas were taken from each source and which were left out.
+
+- obra/superpowers (https://github.com/obra/superpowers), MIT License, Copyright (c) 2025 Jesse Vincent.
+  Ideas used: brainstorm gates and sizing, written plans with checks and a review focus, test-driven development with named breaks and whole-suite runs, systematic debugging, verification before claiming success, review requests and feedback handling, subagent execution with a ledger and status reports, executing plans inline, worktree detection, and finishing a branch.
+
+- mattpocock/skills (https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock.
+  Ideas used: question rounds with recommended answers, vertical slices and seams, the feedback loop for debugging, two-axis code review, the pull request body layout, the architecture vocabulary and the ADR test, the triage states and disclaimer, and blocked-by ordering of issues.
+
+- The pull request body layout (Summary, Evidence, Merge risk) follows the pr skill in mattpocock/skills, which credits show-me by Dex Horthy (Humanlayer, https://github.com/humanlayer/skills). The show-me licence was not checked.
+
+- The smell names in the review skill come from Martin Fowler, Refactoring (2nd edition), chapter 3. Only the names are used.
+
+- The workspace layout in lib/scaffold.mjs follows the bootstrap-claude-workspace skill (a local skill, not published in a public repository).
+
+- find-skills (https://github.com/vercel-labs/skills) is not bundled. It is installed on demand with `npx skills add https://github.com/vercel-labs/skills --skill find-skills`.
+
+Consult each upstream repository for its full licence text.
