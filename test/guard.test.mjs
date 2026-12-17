@@ -7,6 +7,7 @@ import { checkCommand } from "../lib/guard.mjs";
 const HOOK = fileURLToPath(new URL("../hooks/guard.mjs", import.meta.url));
 
 const BLOCKED = [
+  "Remove-Item -Recurse D:/",
   "git push --force origin main",
   "git push -f",
   "git reset --hard HEAD~1",

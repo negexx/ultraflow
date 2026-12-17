@@ -1,6 +1,8 @@
+import { CLI_PATH } from "../lib/session.mjs";
+import { execFileSync, spawnSync } from "node:child_process";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { detectTracker, ensureAndCreate, githubTracker, localTracker } from "../lib/tracker.mjs";
@@ -90,3 +92,35 @@ test("local backlog refuses an unknown item", () =>
   withRoot((root) => {
     assert.throws(() => localTracker(root).close(9), /no backlog item #9/);
   }));
+
+
+test("a locked local backlog cannot lose a concurrent update",()=>withRoot(root=>{
+  const tracker=localTracker(root);
+  tracker.create({title:"First"});
+  writeFileSync(join(root,"docs/backlog.md.lock"),"");
+  assert.throws(()=>tracker.close(1),/Busy/);
+  assert.equal(tracker.list().length,1);
+}));
+test("a GitHub outage cannot accidentally close a local issue with the same number",()=>withRoot(root=>{
+  const local=localTracker(root);
+  local.create({title:"Local only"});
+  const offline=()=>{throw Error("offline")};
+  assert.throws(()=>detectTracker(root,offline,"github").close(1),/offline/);
+  assert.equal(detectTracker(root,offline,"local").list().length,1);
+}));
+
+
+test("CLI cannot silently switch from a GitHub remote to a local issue", () => withRoot(root=>{
+  const local=localTracker(root);
+  local.create({title:"Local work"});
+  const git=(...args)=>execFileSync("git",args,{cwd:root,windowsHide:true});
+  git("init","-q");
+  git("remote","add","origin","git@github.com:org/service.git");
+  const close=(...args)=>spawnSync(process.execPath,[CLI_PATH,"tracker","close","1",...args],{cwd:root,encoding:"utf8",env:{...process.env,GH_PROMPT_DISABLED:"1"}});
+  const ambiguous=close();
+  assert.match(ambiguous.stderr,/backend/);
+  assert.equal(local.list().length,1);
+  assert.equal(close("--backend","local","--comment","Verified locally").status,0);
+  assert.equal(local.list().length,0);
+  assert.match(readFileSync(join(root,"docs/backlog.md"),"utf8"),/Verified locally/);
+}));

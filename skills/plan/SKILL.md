@@ -7,12 +7,15 @@ description: Use after the brainstorm spec is agreed and before any code change 
 
 Output: a numbered plan. Each step is one vertical slice of behaviour that you can run and check on its own.
 
+Use the read-only `ultraflow:planner` (Opus high) for architecture and implementation planning in both standard and critical mode. Supply the agreed contract, relevant paths and existing decisions. The coordinator persists the plan.
+
 ## Shape the steps
 
 - Slice vertically. A step cuts through every layer it needs (data, logic, interface, test) and ends in something you can run. Do not write "all the models, then all the handlers".
 - Prefactor first. If the change is hard to make in place, make it easy in its own step with the tests green, then make the easy change in the next step.
 - Wide mechanical changes (a rename, or a retyped shared value used across the codebase) use expand, migrate, contract. Expand adds the new form beside the old. Each migrate step moves one batch of callers, sized by blast radius. The contract step deletes the old form once no caller remains.
-- Mark blockers. A step lists the steps that must finish before it. Steps with no blockers and no shared files may run in parallel; say so.
+- Expose parallel work by default. Record only true prerequisites with --after. Stabilize shared contracts first, split independent consumers into separate tasks, then join with an integration check where needed. List every written path with --file including tests, lockfiles and generated outputs. Declare shared databases, ports, services and other exclusive resources with --resource. Avoid false dependencies based on list order.
+- Declare read dependencies with --input and relevant ADRs or specs with --ref docs/...md. Assign --cost 1 through 1000 only when relative effort differs meaningfully. The default is one. The scheduler adds a task’s cost to its longest remaining downstream chain.
 - Keep each step small enough that one implementer finishes it in one pass.
 
 ## Write each step
@@ -22,6 +25,7 @@ N. <change>
    Files: Create <path>, Modify <path>, or Delete <path>, one per file
    Interface: <names, parameters and return types this step adds or uses>
    Reuse: <the existing helper you searched for and what you found, or "none found after searching <terms>">
+   Exclusive resources: <stable names or none>
    Blocked by: <step numbers, or none>
    Check: <command, and the output that means pass>
 ```
@@ -59,5 +63,5 @@ Report blockers and majors by step number. An empty list is a valid answer.
 ## Where it goes
 
 - Standard mode: run the plan check (above), fix the blockers, show the plan with any majors, and continue unless the user objects.
-- Critical mode: dispatch the `planner` agent (Opus 5.5) to write it, show the result, and wait for approval before any implementation.
-- Save it to `docs/plans/<yyyy-mm-dd>-<slug>.md` when the work spans sessions.
+- Critical mode: show the planner’s result, and wait for approval before any implementation.
+- Persist every approved step using the change skill. Store interface details in docs/plans/<id>.md.

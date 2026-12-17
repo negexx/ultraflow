@@ -1,20 +1,23 @@
 {
   "name": "ultraflow",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "license": "MIT",
   "author": {
     "name": "negexx"
   },
-  "description": "Workflow for Claude Code: fast, standard and critical modes, GitHub Issues tracking, a workspace scaffold, and fixed model routing with a destructive-command guard.",
-  "keywords": ["workflow", "tdd", "issues", "scaffold", "model-routing", "guard"],
+  "description": "Claude Code skills for spec-driven delivery, dependency-aware plans, local dashboards and GitHub automation.",
+  "keywords": [
+    "workflow",
+    "tdd",
+    "planning",
+    "dashboard",
+    "github"
+  ],
   "network": {
     "hosts": [
       "github.com",
       "api.github.com",
-      "registry.npmjs.org",
-      "chatgpt.com",
-      "opencode.ai",
-      "api.commandcode.ai"
+      "registry.npmjs.org"
     ]
   }
 }

@@ -16,10 +16,16 @@ No success claim without output from a command run in this turn.
 | Requirements met | each acceptance criterion checked against output | the tests pass |
 | Subagent finished | `git diff` shows the change | the agent's summary |
 
+## Incremental checks during implementation
+
+Use `change impact ID --file PATH ...` with the complete reviewed diff for this integration. The output suggests checks for written paths, declared inputs and downstream consumers. Inspect each command yourself. Run relevant runnable checks, including completed consumers. For a completed task run its check directly and reopen it if its evidence fails. Keep future integration checks pending until their prerequisites are available.
+
+If full is true, the change is critical, or coverage is uncertain, run the full relevant suite. A shared environment, external API or undeclared input can affect work outside the listed paths. A partial result never certifies the whole change. Always run the full project checks at final verification and before publishing.
+
 ## Steps
 
-1. Read the Commands table in `.claude/CLAUDE.md`. If it is empty, ask which commands prove the work, then add them there.
-2. Run each command the change affects: typecheck, tests, lint, build. A critical change runs the full suite.
+1. Inspect commands for unsafe or unrelated actions before running them. Read the Commands table in `.claude/CLAUDE.md`. If missing, inspect the manifest, CI and project docs for the relevant commands.
+2. Run each command the change affects: typecheck, tests, lint, build. A critical change runs the full suite. Check the milestone exit criteria, compatibility, monitoring signals and recovery plan at the affected boundary. Report rollout outcomes separately from local checks.
 3. Read the output. A non-zero exit is a failure even when the last line looks fine.
 4. Check each acceptance criterion against the output, and name any that no output covers.
 5. Report each command with pass or fail. Quote failing lines verbatim.
@@ -31,5 +37,5 @@ No success claim without output from a command run in this turn.
 
 ## Rules
 
-- A linter is not a compiler. A partial check proves only what it covers.
+- A partial check proves only what it covers.
 - When a subagent reports success, check the diff yourself.

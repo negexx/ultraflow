@@ -1,6 +1,6 @@
 ---
 name: domain
-description: Use to keep domain language consistent and to review architecture: the glossary, names, deep and shallow modules, the deletion test, and ADRs for decisions that are costly to reverse.
+description: "Use to keep domain language consistent and to review architecture: the glossary, names, deep and shallow modules, the deletion test, and ADRs for decisions that are costly to reverse."
 ---
 
 # Domain and architecture

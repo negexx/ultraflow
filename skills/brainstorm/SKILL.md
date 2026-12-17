@@ -15,6 +15,7 @@ Goal: agree what done means, and why, before anything is built. Nothing is imple
 
 ## 2. Ask in rounds
 
+- Route architecture and cross-cutting design decisions to the read-only `ultraflow:planner` (Opus high). Give it only the relevant constraints and interfaces. Keep independent design review separate.
 - Map the open decisions. Some depend on others.
 - A round asks the decisions whose prerequisites are settled, at most three. Number them. A yes-or-no question gets your recommended answer, worded so that a plain "yes" accepts it. A how-to-build question gets no recommendation (see the last bullet).
 - Wait for the answers, then work out what is open next. A question that depends on an unanswered one waits for a later round.
@@ -39,7 +40,7 @@ Open questions: must be empty before planning in critical mode
 
 ## 4. Size it, then get approval
 
-- Say how big the work is. A small change gets the spec in the chat. A project gets the spec saved to `docs/specs/<yyyy-mm-dd>-<slug>.md`. Critical mode always saves it. The user can override either.
+- Say how big the work is. Use the change skill to persist the agreed delta in docs/changes/<id>.md.
 - Show the spec and wait for a yes. Changing the spec after approval means asking again.
 
 ## Rules

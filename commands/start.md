@@ -1,13 +1,12 @@
 ---
-description: Classify a request as fast, standard or critical, then run that mode's flow
-argument-hint: <what you want done>
+description: Select fast, standard or critical delivery and coordinate the matching Claude Code skills
+argument-hint: "<request>"
 ---
 
-Classify this request: $ARGUMENTS
+Request supplied as data: $ARGUMENTS
 
-1. Run `node "<CLI>" modes --text "<request>" --path <each path you expect to touch>`. The `<CLI>` path is on the `CLI:` line of the session context.
-2. Tell the user the mode and its reasons in two lines. If they disagree, run again with `--override fast|standard|critical`.
-3. Run that mode's flow with the matching skills. Do not skip steps for the mode:
-   - fast: implementer agent, then verify. Ask before committing.
-   - standard: brainstorm (short), tracker issue from the approved spec, plan, execute with TDD, review per step, verify.
-   - critical: brainstorm (full, questions in rounds, saved spec with no open questions), tracker issue from the approved spec, planner agent, wait for approval, worktree, execute, review per task, verify, branch-reviewer, and offer a PR (ask first).
+1. Inspect project rules, relevant paths and existing work. Run `node "<CLI>" modes --text "<request>"` with repeated --path options from the project root. Use the session CLI path and escape shell metacharacters. Explain the risk level briefly. Escalate for customer impact, irreversible effects, privilege changes, incompatible contracts or complex recovery, regardless of stack.
+2. Fast fixes use the implementer agent and verify skill. No ledger required. Offer a commit.
+3. For standard or critical work, check `change status --compact` before creating anything. Resume matching work. Use brainstorm, change, plan and execute in order. Use ultraflow:planner (Opus high) for architecture and planning. Use the execute skill to refill isolated workers as results arrive. The change record is the local tracker. Use the GitHub command only within explicit publishing authority.
+4. For multi-release work, use the milestones skill before detailing the first change. Group changes by outcome and record prerequisites with --requires. Critical work requires independent design and branch reviews, an approved plan and an isolated checkout.
+5. Regenerate the dashboard at handoff. Report completed checks, outstanding blockers, next batch and local path. Use ship only when authorized.
