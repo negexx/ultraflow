@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use after each completed task (reviewer agent), before a critical branch ships (branch-reviewer agent, GPT-6.2 Sol), and whenever review feedback arrives. Reports spec and standards findings apart, and verifies feedback before acting on it.
+description: Use after each completed task (reviewer agent), before a critical branch ships (branch-reviewer agent), and whenever review feedback arrives. Reports spec and standards findings apart, and verifies feedback before acting on it.
 ---
 
 # Review

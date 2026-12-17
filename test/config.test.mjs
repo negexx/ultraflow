@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { loadModels, validateModels, ROLE_NAMES, externalRoles } from "../lib/config.mjs";
+import { loadModels, validateModels, ROLE_NAMES } from "../lib/config.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 function frontmatter(file) {
-  const text = readFileSync(join(ROOT, file), "utf8");
+  const text = readFileSync(join(ROOT, file), "utf8").replaceAll("\r\n","\n");
   const match = text.match(/^---\n([\s\S]*?)\n---/);
   assert.ok(match, `${file} has no frontmatter`);
   return Object.fromEntries(
@@ -35,17 +35,13 @@ test("validation rejects a missing role and an unknown route", () => {
   assert.throws(() => validateModels(badRoute), /unknown route/);
 });
 
-test("validation rejects an external role with a provider other than opencode or codex", () => {
-  const models = structuredClone(loadModels());
-  models.roles.researcher.provider = "openai";
-  assert.throws(() => validateModels(models), /needs provider opencode or codex/);
+test("external providers are disabled", () => {
+  const models = loadModels();
+  models.roles.researcher.route = "external";
+  assert.throws(() => validateModels(models), /unknown route/);
 });
 
-test("external roles are the two DeepSeek roles and the Sol branch reviewer", () => {
-  assert.deepEqual(externalRoles(loadModels()).sort(), ["branch-reviewer", "explorer", "researcher"]);
-});
-
-for (const role of ["implementer", "reviewer", "planner"]) {
+for (const role of ROLE_NAMES.slice(1)) {
   test(`agent ${role} matches models.json`, () => {
     const config = loadModels().roles[role];
     const file = `agents/${role}.md`;
@@ -56,11 +52,9 @@ for (const role of ["implementer", "reviewer", "planner"]) {
   });
 }
 
-for (const role of ["researcher", "explorer", "branch-reviewer"]) {
-  test(`external agent ${role} calls the ultraflow CLI for its role`, () => {
-    const file = `agents/${role}.md`;
-    assert.ok(existsSync(join(ROOT, file)), `${file} is missing`);
-    assert.equal(frontmatter(file).model, "haiku");
-    assert.match(readFileSync(join(ROOT, file), "utf8"), new RegExp(`external ${role}`));
-  });
-}
+test("independent branch review uses Opus at medium effort",()=>{
+  const models=loadModels();
+  assert.deepEqual(models.roles["branch-reviewer"],{route:"native",model:"opus",effort:"medium"});
+  models.roles["branch-reviewer"].effort="typo";
+  assert.throws(()=>validateModels(models),/effort/);
+});

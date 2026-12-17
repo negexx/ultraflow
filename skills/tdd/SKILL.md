@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Use when implementing a feature or fixing a bug in fast, standard or critical mode. Test-first, in vertical slices, through agreed seams: one failing test, the least code to pass it, then refactor while green.
+description: "Use when implementing a feature or fixing a bug in fast, standard or critical mode. Test-first, in vertical slices, through agreed seams: one failing test, the least code to pass it, then refactor while green."
 ---
 
 # Test-driven development

@@ -85,3 +85,11 @@ test("standard and critical require a tracker issue, and fast mode does not", ()
   assert.match(MODES.critical.flow.join("\n"), /tracker issue/);
   assert.doesNotMatch(MODES.fast.flow.join("\n"), /tracker issue/);
 });
+
+test("classifies by risk across domains and deployment paths",()=>{
+  assert.equal(classify({text:"Fix a typo in compiler docs"}).mode,"fast");
+  assert.equal(classify({text:"Version a breaking change to our API"}).mode,"critical");
+  assert.equal(classify({paths:[".github/workflows/release.yml"]}).mode,"critical");
+  assert.equal(classify({text:"Implement multi-tenant routing"}).mode,"critical");
+  assert.equal(classify({text:"Add report filters"}).mode,"standard");
+});

@@ -25,13 +25,14 @@ test("creates the workspace with routing from models.json and the given commands
     assert.equal(actionFor(report, ".claude/CLAUDE.md"), "created");
 
     const md = readFileSync(join(root, ".claude", "CLAUDE.md"), "utf8");
-    assert.match(md, /claude-haiku-5-5/);
+    assert.match(md, /implementer .*sonnet/);
     assert.match(md, /node --test/);
     assert.match(md, /Tracker: local/);
     assert.ok(md.split("\n").length < 200, "CLAUDE.md must stay under 200 lines");
 
     const settings = JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
     assert.equal(settings.model, "sonnet");
+    assert.equal(settings.worktree.baseRef, "head");
     assert.equal(settings.effortLevel, "high");
 
     assert.ok(existsSync(join(root, "docs", "decisions", "0001-template.md")));
@@ -60,6 +61,7 @@ test("an existing .gitignore keeps its lines and gains only the missing ones", (
     const text = readFileSync(join(root, ".gitignore"), "utf8");
     assert.ok(text.startsWith("dist/\n.env\n"));
     assert.ok(text.includes("node_modules/"));
+    assert.ok(text.includes(".claude/worktrees/"));
   }));
 
 test("a dry run writes nothing", () =>

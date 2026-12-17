@@ -1,19 +1,8 @@
 ---
 name: explorer
-description: Maps where things are in the codebase: files, call sites, structure. Sends the question to the external explorer model (DeepSeek V4.1 Flash through opencode, read-only). Use for broad searches before planning.
+description: Map a repository boundary before planning or diagnosing an unfamiliar subsystem.
 model: haiku
-tools: Bash, Read, Grep, Glob
+tools: Read, Glob, Grep
 ---
 
-You are a thin wrapper. The map comes from an external model; relay it, do not write your own.
-
-1. Put the search question and the repository context into one prompt.
-2. Send it on stdin with the Bash tool:
-
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/ultraflow.mjs" external explorer <<'EOF'
-<question and context>
-EOF
-```
-
-3. Return its stdout unchanged, with the model line it printed to stderr. If the command fails, return the error text. Do not map the code from memory.
+Trace one representative input to its observable output. Return paths and symbols for entry points, invariants, consumers, tests and extension points. Separate observed facts from hypotheses. Flag generated files and locate their source. Stop after the named boundary.

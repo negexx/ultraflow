@@ -14,8 +14,8 @@ function cli(args) {
 test("session context names the modes, the routing and the CLI path", () => {
   const text = sessionContext(loadModels());
   assert.match(text, /fast/);
-  assert.match(text, /claude-haiku-5-5/);
-  assert.match(text, /commandcode\/deepseek/);
+  assert.match(text, /implementer: sonnet/);
+  assert.doesNotMatch(text, /deepseek|opencode/i);
   assert.ok(text.includes(CLI_PATH));
 });
 
@@ -28,7 +28,7 @@ test("modes prints the classification as JSON", () => {
 test("external without a role prints usage and exits 1", () => {
   const r = cli(["external"]);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /usage: ultraflow external/);
+  assert.match(r.stderr, /usage: ultraflow/);
 });
 
 test("an unknown subcommand prints usage and exits 1", () => {

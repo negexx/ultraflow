@@ -3,3 +3,14 @@ node_modules/
 .claude/skills/find-skills/
 .agents/
 skills-lock.json
+
+.ultraflow/local/
+.worktrees/
+.claude/worktrees/
+.env
+.env.*
+!.env.example
+.ultraflow/changes/*.json.lock
+.ultraflow/changes/*.json.*.tmp
+docs/backlog.md.lock
+docs/backlog.md.*.tmp

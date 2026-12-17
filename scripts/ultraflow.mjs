@@ -2,17 +2,18 @@
 // ultraflow command line. Skills, commands and agents call it; its absolute path is in the session context.
 //   ultraflow modes --text "..." [--path P]... [--override fast|standard|critical]
 //   ultraflow tracker setup | kind | list | create --title T [--label L]... | comment N | close N [--comment C] | relabel N --add L --remove L
-//   ultraflow external <role>            prompt on stdin, answer on stdout
 //   ultraflow scaffold [dir] [--typecheck C] [--test C] [--lint C] [--build C] [--dry-run]
 //   ultraflow session                    the SessionStart context
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadModels } from "../lib/config.mjs";
 import { classify } from "../lib/modes.mjs";
-import { detectTracker, ensureAndCreate } from "../lib/tracker.mjs";
-import { runExternal } from "../lib/external.mjs";
+import { hasGitHubRemote, detectTracker, ensureAndCreate } from "../lib/tracker.mjs";
+import { change, runCheck } from "../lib/changes.mjs";
+import { github } from "../lib/github.mjs";
+import { dashboard } from "../lib/dashboard.mjs";
 import { scaffold } from "../lib/scaffold.mjs";
 import { sessionContext } from "../lib/session.mjs";
 
@@ -39,14 +40,25 @@ function tracker(args) {
     allowPositionals: true,
     options: {
       title: { type: "string" },
+      backend: { type: "string" },
       label: { type: "string", multiple: true, default: [] },
       add: { type: "string", multiple: true, default: [] },
       remove: { type: "string", multiple: true, default: [] },
       comment: { type: "string" },
     },
   });
-  const t = detectTracker(process.cwd());
+  const numbered = ["comment","close","relabel"].includes(action);
+  if (numbered && !["github","local"].includes(values.backend)) {
+    if (values.backend !== undefined) throw Error("Use --backend github or --backend local");
+    // If both stores are plausible, a number alone cannot select the intended issue.
+    if (hasGitHubRemote(process.cwd())) {
+      if (existsSync("docs/backlog.md")) throw Error("Two trackers possible. Specify --backend github or --backend local");
+      values.backend = "github";
+    }
+  }
+  const t = detectTracker(process.cwd(), undefined, values.backend);
   const number = Number(positionals[0]);
+  if (numbered && (!Number.isSafeInteger(number) || number < 1)) throw Error("Positive issue number required");
   switch (action) {
     case "setup":
       if (!t.ensureLabels) return "local backlog: nothing to set up";
@@ -69,14 +81,6 @@ function tracker(args) {
     default:
       throw new Error("usage: ultraflow tracker setup|kind|list|create|comment|close|relabel ...");
   }
-}
-
-function external(args) {
-  const [role] = args;
-  if (!role) throw new Error("usage: ultraflow external <role>  (prompt on stdin)");
-  const { model, stdout } = runExternal(role, readStdin());
-  process.stderr.write(`[ultraflow] ${role} answered by ${model}\n`);
-  return stdout;
 }
 
 function scaffoldCmd(args) {
@@ -109,15 +113,19 @@ function scaffoldCmd(args) {
 const COMMANDS = {
   modes,
   tracker,
-  external,
+  change,
+  check: runCheck,
+  "--help": () => readFileSync(new URL("../docs/cli.md", import.meta.url), "utf8"),
+  github,
+  dashboard,
   scaffold: scaffoldCmd,
   session: () => sessionContext(loadModels()),
 };
 
 try {
-  const [command, ...rest] = process.argv.slice(2);
+  const [command = "--help", ...rest] = process.argv.slice(2);
   if (!Object.hasOwn(COMMANDS, command)) {
-    throw new Error("usage: ultraflow <modes|tracker|external|scaffold|session> ...");
+    throw new Error("usage: ultraflow <modes|tracker|change|check|dashboard|github|scaffold|session> ...");
   }
   const result = COMMANDS[command](rest);
   const text = typeof result === "string" ? result : `${JSON.stringify(result, null, 2)}\n`;

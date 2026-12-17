@@ -1,6 +1,6 @@
 ultraflow
 
-This plugin adapts ideas from the projects below. The skill and command text in skills/ and commands/ is written for ultraflow; no upstream file is copied verbatim. docs/skills-comparison.md records which ideas were taken from each source and which were left out.
+This plugin adapts ideas from the projects below. The skill and command text in skills/ and commands/ is written for ultraflow; no upstream file is copied verbatim.
 
 - obra/superpowers (https://github.com/obra/superpowers), MIT License, Copyright (c) 2025 Jesse Vincent.
   Ideas used: brainstorm gates and sizing, written plans with checks and a review focus, test-driven development with named breaks and whole-suite runs, systematic debugging, verification before claiming success, review requests and feedback handling, subagent execution with a ledger and status reports, executing plans inline, worktree detection, and finishing a branch.
@@ -17,3 +17,12 @@ This plugin adapts ideas from the projects below. The skill and command text in 
 - find-skills (https://github.com/vercel-labs/skills) is not bundled. It is installed on demand with `npx skills add https://github.com/vercel-labs/skills --skill find-skills`.
 
 Consult each upstream repository for its full licence text.
+
+Ultraflow 0.2 draws on these additional design references. The implementation and skill instructions are original. No upstream runtime, artwork or skill pack is bundled.
+
+- https://github.com/google/elephant-goldfish-model — context-rich design and independent review from a written contract.
+- https://github.com/addyosmani/agent-skills — evidence-based verification, risk review and release checks.
+- https://github.com/github/spec-kit — project principles and requirement-to-task coverage.
+- https://github.com/open-gsd/gsd-core — resumable milestones and compact handoffs.
+- https://github.com/Fission-AI/OpenSpec — changes scoped as deltas, reconciled into the current spec on archive.
+- https://github.com/leonxlnx/taste-skill — dashboard spacing, hierarchy, motion and multi-width browser review.

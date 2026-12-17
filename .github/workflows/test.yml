@@ -1,0 +1,31 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
+      - run: node --check dashboard/app.js
+      - run: node --check dashboard/graph.js
+      - run: node --check dashboard/live.js
+      - run: node scripts/ultraflow.mjs dashboard
+      - run: node scripts/package.mjs
+      - name: Smoke test the shipped plugin
+        shell: pwsh
+        run: |
+          $archive = Get-Item .ultraflow/local/ultraflow-*.zip
+          $release = Join-Path $env:RUNNER_TEMP "ultraflow-release"
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $release
+          node "$release/scripts/ultraflow.mjs" session
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$release/scripts/ultraflow.mjs" dashboard

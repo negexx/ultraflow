@@ -5,12 +5,16 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const read = (file) => readFileSync(join(ROOT, file), "utf8");
+const read = (file) => readFileSync(join(ROOT, file), "utf8").replaceAll("\r\n","\n");
 const json = (file) => JSON.parse(read(file));
 
 function frontmatter(file) {
   const match = read(file).match(/^---\n([\s\S]*?)\n---/);
   assert.ok(match, `${file} has no frontmatter`);
+  for (const line of match[1].split("\n")) {
+    const value = line.slice(line.indexOf(":") + 1).trim();
+    if (value.includes(": ")) assert.doesNotThrow(() => JSON.parse(value), file + " needs quoted YAML");
+  }
   return Object.fromEntries(
     match[1].split("\n").map((line) => {
       const i = line.indexOf(":");
@@ -51,7 +55,7 @@ test("the PreToolUse guard covers Bash and PowerShell", () => {
 
 test("every skill has a SKILL.md whose name matches its folder", () => {
   const skills = dirs("skills");
-  assert.equal(skills.length, 11);
+  for (const s of ["plan","execute","review","tdd","milestones","change","ship","verify"]) assert.ok(skills.includes(s));
   for (const name of skills) {
     const fm = frontmatter(`skills/${name}/SKILL.md`);
     assert.equal(fm.name, name);
@@ -61,8 +65,9 @@ test("every skill has a SKILL.md whose name matches its folder", () => {
 
 test("every command has a description", () => {
   const commands = readdirSync(join(ROOT, "commands")).filter((f) => f.endsWith(".md"));
-  assert.equal(commands.length, 6);
+  for (const c of ["start","resume","dashboard","github","scaffold","issue"]) assert.ok(commands.includes(c+".md"));
   for (const file of commands) {
+    assert.ok(!dirs('skills').includes(file.slice(0,-3)), 'duplicate slash command');
     assert.ok(frontmatter(`commands/${file}`).description, `${file} needs a description`);
   }
 });

@@ -1,14 +1,15 @@
 {
   "name": "ultraflow",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Claude Code workflow plugin: Fast, Standard and Critical modes, GitHub Issues tracker, workspace scaffold, fixed model routing.",
+  "description": "Claude Code skills for spec-driven delivery, dependency-aware plans, local dashboards and GitHub automation.",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "package": "node scripts/package.mjs"
   }
 }

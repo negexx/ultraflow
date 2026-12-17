@@ -1,6 +1,6 @@
 {
   "name": "ultraflow",
-  "description": "Workflow for Claude Code: modes, GitHub Issues tracker, workspace scaffold, fixed model routing, destructive-command guard.",
+  "description": "Claude Code skills for spec-driven delivery, dependency-aware plans, local dashboards and GitHub automation.",
   "owner": {
     "name": "negexx"
   },
@@ -8,7 +8,7 @@
     {
       "name": "ultraflow",
       "source": "./",
-      "description": "Workflow for Claude Code: modes, GitHub Issues tracker, workspace scaffold, fixed model routing, destructive-command guard.",
+      "description": "Claude Code skills for spec-driven delivery, dependency-aware plans, local dashboards and GitHub automation.",
       "author": {
         "name": "negexx"
       }
