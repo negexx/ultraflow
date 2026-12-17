@@ -58,6 +58,20 @@ The two writers can run in isolated worktrees once the filter passes. A reviewer
 | **Standard** | Features and multi-file refactors | Agree on a spec, map criteria to tasks, test first and review each result. |
 | **Critical** | Access control, migrations, deployment or breaking changes | Add independent design review, explicit plan approval, isolation, full branch review and rollback evidence. |
 
+### What the CLI enforces
+
+- A task is done only after its declared check passed. A standard change can waive that with a recorded reason; a critical one cannot.
+- A review is bound to a commit. Code committed afterwards cannot be shipped without a new review.
+- A critical change needs a recorded plan approval before work starts, a branch other than the default, and a branch-review verdict.
+
+The CLI cannot tell who approved or reviewed. Those entries are records, not proof.
+
+### Command guard
+
+A hook refuses some destructive Bash and PowerShell commands: force pushes, `git reset --hard`, `git clean -f`, recursive deletes of a root, home or wildcard path, downloads piped into a shell, destructive SQL given to a database client, and writes to `.env` files.
+
+It is a safety net for mistakes, **not a sandbox**. It reads command text, so it misses anything hidden from that text: scripts and programs that do the damage themselves, variables and aliases that expand to a command, encoded PowerShell, SQL sent from code or from a file, other destructive commands such as `git checkout -- .` or deleting a remote branch, and file edits made with the Write or Edit tools. Keep your permission settings on.
+
 For a larger initiative, use `/ultraflow:milestones` to identify independently useful releases. An accepted release unlocks dependent changes. Within a change, tasks unlock as their prerequisites are verified.
 
 ### Parallel execution

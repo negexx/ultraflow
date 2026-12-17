@@ -9,10 +9,11 @@ import { serve, snapshot } from "../lib/dashboard.mjs";
 import { sessionContext, CLI_PATH } from "../lib/session.mjs";
 import { loadModels } from "../lib/config.mjs";
 
+const waive = (action) => action === "done" ? ["--unchecked","not this test's subject"] : [];
 function setup(t,mode="standard"){
   const root=mkdtempSync(join(tmpdir(),"uf-flow-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
-  const run=(action,...args)=>change([action,"ship",...args],root);
+  const run=(action,...args)=>change([action,"ship",...args,...waive(action)],root);
   run("new","--title","Release","--mode",mode);
   run("criterion","a","--title","Success");
   const task=(id,...args)=>run("task",id,"--title",id,"--file","src/"+id,"--check","verify "+id,"--covers","a",...args);
@@ -51,11 +52,12 @@ test("refill validates all gates before committing and respects resource locks",
 
 test("a sibling can finish and refill while a check runs",t=>{
   const {root,run,task}=setup(t);
-  task("a");task("b");task("c","--after","b");
+  task("a","--check","node verify.mjs");task("b");task("c","--after","b");
   run("batch","--apply","--jobs","2");
-  const args=[CLI_PATH,"change","done","ship","b","--evidence","pass","--refill","--jobs","2"];
-  runCheck(["ship","a","--",process.execPath,"-e",
-    'require("node:child_process").execFileSync(process.execPath,'+JSON.stringify(args)+')'],root);
+  const args=[CLI_PATH,"change","done","ship","b","--evidence","pass","--refill","--jobs","2","--unchecked","sibling"];
+  writeFileSync(join(root,"verify.mjs"),
+    'import {execFileSync} from "node:child_process";execFileSync(process.execPath,'+JSON.stringify(args)+')');
+  runCheck(["ship","a","--",process.execPath,"verify.mjs"],root);
   assert.deepEqual(run("status").active,["a","c"]);
   assert.equal(run("status").tasks[0].lastCheck,"passed");
 });
