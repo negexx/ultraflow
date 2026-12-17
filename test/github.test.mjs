@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -13,18 +13,23 @@ const hash = "a".repeat(40);
 function setup(t) {
   const root = mkdtempSync(join(tmpdir(),"uf-gh-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const git0 = (...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8",windowsHide:true});
+  git0("init","-q","-b","feature/exports");
+  git0("config","core.autocrlf","false");
+  git0("-c","user.name=Ultraflow Test","-c","user.email=test@example.invalid","-c","commit.gpgSign=false","commit","-qm","Base","--allow-empty");
   const run = (a,...args)=>change([a,"ir",...args],root);
   run("new","--title","Emit IR");
   run("criterion","a","--title","Correct addition");
   run("task","add","--title","Add","--check","cargo test","--covers","a");
   run("start","add");
-  run("done","add","--evidence","pass");
+  run("done","add","--evidence","pass","--unchecked","not this test's subject");
   const calls = [];
   const world = {branch:"feat/ir",origin:base+".git",dirty:"",fail:false,prs:[],issues:[]};
   function git(args) {
     calls.push({type:"git "+args[0],args});
     if (args[0]==="show") return world.committed ?? readFileSync(join(root,".ultraflow/changes/ir.json"),"utf8");
     if (args[0]==="ls-files") return world.tracked ?? "";
+    if (args[0]==="diff") return world.changed ?? ".ultraflow/changes/ir.json\n";
     const result = {branch:world.branch,status:world.dirty,remote:world.origin,"rev-parse":hash,push:""}[args[0]];
     assert.notEqual(result,undefined);
     return result;
@@ -164,8 +169,6 @@ test("a changed or uncommitted record and tracked private cache block publishing
 test("real Git preflight checks committed records, ignores local exports and catches forced staging",t=>{
   const {root,review,gh,calls}=setup(t);
   const git=(...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8",windowsHide:true});
-  git("init","-q","-b","feature/exports");
-  git("config","core.autocrlf","false");
   git("remote","add","origin",base+".git");
   review();
   git("add",".ultraflow/changes");
@@ -176,7 +179,26 @@ test("real Git preflight checks committed records, ignores local exports and cat
   github(["refresh","--repo",repo],root,gh);
   assert.equal(git("status","--porcelain"),"");
   assert.equal(preflight().branch,"feature/exports");
+  writeFileSync(join(root,"app.js"),"unreviewed");
+  git("add","app.js");
+  git("-c","user.name=Ultraflow Test","-c","user.email=test@example.invalid","-c","commit.gpgSign=false","commit","-qm","Late change");
+  assert.throws(preflight,/changed after the review: app\.js/);
+  git("reset","-q","--keep","HEAD~1");
   git("add","-f",".ultraflow/local/github.json");
   assert.throws(preflight,/Private/);
   assert.ok(!calls.some(c=>/create|item-add/.test(c.type)));
+});
+
+test("code committed after the review cannot ship", t=>{
+  const {world,review,ship,calls}=setup(t);
+  review();
+  world.changed=".ultraflow/changes/ir.json\nsrc/app.js\n";
+  assert.throws(ship,/changed after the review: src\/app\.js/);
+  assert.ok(!calls.some(c=>/create|push/.test(c.type)));
+});
+test("the pull request names a task that no command checked", t=>{
+  const {review,ship,calls}=setup(t);
+  review();
+  ship();
+  assert.match(calls.find(c=>c.type==="pr create").input,/No command check: not this test's subject/);
 });

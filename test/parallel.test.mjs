@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { runInNewContext } from "node:vm";
@@ -9,10 +9,11 @@ import { change } from "../lib/changes.mjs";
 import { CLI_PATH } from "../lib/session.mjs";
 import { snapshot } from "../lib/dashboard.mjs";
 
+const waive = (action) => action === "done" ? ["--unchecked","not this test's subject"] : [];
 function setup(t) {
   const root = mkdtempSync(join(tmpdir(),"uf-parallel-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
-  const run = (action,...args)=>change([action,"release",...args],root);
+  const run = (action,...args)=>change([action,"release",...args,...waive(action)],root);
   run("new","--title","Release");
   run("criterion","a","--title","Ready to ship");
   const task = (id,...args)=>run("task",id,"--title",id,"--check","node --test","--covers","a",...args);
@@ -89,14 +90,16 @@ function invoke(root,args) {
 }
 test("two coordinators cannot claim the same tasks and simultaneous checks preserve both results",async t=>{
   const {root,task,run}=setup(t);
-  task("left","--file","src/left");
-  task("right","--file","src/right");
+  task("left","--file","src/left","--check","node left.mjs");
+  task("right","--file","src/right","--check","node right.mjs");
   const claim=()=>invoke(root,["change","batch","release","--apply"]).then(JSON.parse);
   const claims=await Promise.all([claim(),claim()]);
   assert.deepEqual(claims.flatMap(r=>r.selected),["left","right"]);
   // Both children must actually overlap to cross this barrier.
-  const check=(id,other)=>invoke(root,["check","release",id,"--",process.execPath,"-e",
-    'const fs=require("node:fs");fs.writeFileSync("'+id+'","ok");const limit=Date.now()+5000;while(!fs.existsSync("'+other+'")){if(Date.now()>limit) process.exit(2);Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)}']);
+  const check=(id,other)=>{
+    writeFileSync(join(root,id+".mjs"),'import fs from "node:fs";fs.writeFileSync("'+id+'","ok");const limit=Date.now()+5000;while(!fs.existsSync("'+other+'")){if(Date.now()>limit) process.exit(2);Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)}');
+    return invoke(root,["check","release",id,"--",process.execPath,id+".mjs"]);
+  };
   await Promise.all([check("left","right"),check("right","left")]);
   assert.deepEqual(run("status").tasks.map(t=>t.lastCheck),["passed","passed"]);
   assert.equal(run("status").events.filter(e=>e.action==="check").length,2);
@@ -124,8 +127,8 @@ test("graph ranks unsorted dependencies, represents missing releases and rejects
 
 test("an unreleased prerequisite blocks claims and a failed sibling leaves independent results intact",async t=>{
   const {root,task,run}=setup(t);
-  task("a","--file","one");
-  task("b","--file","two");
+  task("a","--file","one","--check","node -e process.exit(1)");
+  task("b","--file","two","--check","node -e process.exit(0)");
   const next=(action,...args)=>change([action,"next",...args],root);
   next("new","--title","Downstream","--requires","release");
   next("criterion","a","--title","Ready");

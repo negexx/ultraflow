@@ -12,7 +12,7 @@ try {
   process.exit(0);
 }
 
-const reason = checkCommand(payload?.tool_input?.command ?? "");
+const reason = checkCommand(payload?.tool_input?.command ?? "", { powershell: payload?.tool_name === "PowerShell" });
 if (reason) {
   process.stderr.write(`ultraflow guard: ${reason}\n`);
   process.exit(2);

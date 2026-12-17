@@ -27,7 +27,7 @@ N. <change>
    Reuse: <the existing helper you searched for and what you found, or "none found after searching <terms>">
    Exclusive resources: <stable names or none>
    Blocked by: <step numbers, or none>
-   Check: <command, and the output that means pass>
+   Check: <one runnable command; it becomes the task's --check>
 ```
 
 Give the exact signature and the values the spec fixes. Write a code body only where the signature and the test do not decide the algorithm. Where a library choice is open, one line on the approach.

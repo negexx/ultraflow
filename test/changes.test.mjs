@@ -10,13 +10,14 @@ import { dashboard, snapshot, serve } from "../lib/dashboard.mjs";
 import { sessionContext, CLI_PATH } from "../lib/session.mjs";
 import { loadModels } from "../lib/config.mjs";
 
+const waive = (action) => action === "done" ? ["--unchecked","not this test's subject"] : [];
 function setup(t) {
   const root = mkdtempSync(join(tmpdir(),"uf-"));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
-  const run = (action,...args) => change([action,"ir",...args],root);
-  run("new","--title","Lower expressions","--mode","critical");
+  const run = (action,...args) => change([action,"ir",...args,...waive(action)],root);
+  run("new","--title","Lower expressions","--mode","standard");
   run("criterion","a","--title","Emit valid IR");
-  const task = (id,...args) => run("task",id,"--title",id,"--check","cargo test","--covers","a",...args);
+  const task = (id,...args) => run("task",id,"--title",id,"--check","node check.mjs","--covers","a",...args);
   task("parse");
   task("emit","--after","parse");
   return {root,run,task};
@@ -114,7 +115,10 @@ test("loopback server exposes only its exact read-only URL and reloads state",as
 
 test("failed executable checks block completion until a successful rerun",t=>{
   const {root,run} = setup(t);
-  const cmd = (exit)=>spawnSync(process.execPath,[CLI_PATH,"check","ir","parse","--",process.execPath,"-e","process.exit("+exit+")"],{cwd:root,encoding:"utf8"});
+  const cmd = (exit)=>{
+    writeFileSync(join(root,"check.mjs"),"process.exit("+exit+")");
+    return spawnSync(process.execPath,[CLI_PATH,"check","ir","parse","--",process.execPath,"check.mjs"],{cwd:root,encoding:"utf8"});
+  };
   run("start","parse");
   assert.equal(cmd(1).status,1);
   assert.throws(()=>run("done","parse","--evidence","false positive"),/Failed check/);
@@ -156,10 +160,13 @@ test("reject forward or duplicate prerequisites and invalid milestone names",t=>
 
 test("a stale verification result cannot leave a previous pass in effect",t=>{
   const {root,run} = setup(t);
-  const verify = code => spawnSync(process.execPath,[CLI_PATH,"check","ir","parse","--",process.execPath,"-e",code],{cwd:root,encoding:"utf8"});
+  const verify = code => {
+    writeFileSync(join(root,"check.mjs"),code);
+    return spawnSync(process.execPath,[CLI_PATH,"check","ir","parse","--",process.execPath,"check.mjs"],{cwd:root,encoding:"utf8"});
+  };
   run("start","parse");
   assert.equal(verify("process.exit(0)").status,0);
-  const edit = 'require("node:child_process").execFileSync(process.execPath,['+JSON.stringify(CLI_PATH)+',"change","decision","ir","--note","New constraint"])';
+  const edit = '(await import("node:child_process")).execFileSync(process.execPath,['+JSON.stringify(CLI_PATH)+',"change","decision","ir","--note","New constraint"])';
   const stale=verify(edit);
   assert.match(stale.stderr,/Plan changed/);
   assert.throws(()=>run("done","parse","--evidence","old result"),/incomplete/i);

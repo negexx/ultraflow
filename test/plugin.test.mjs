@@ -100,6 +100,12 @@ test("the implementer takes a one-line change in fast mode, not only a plan step
   assert.match(read("agents/implementer.md"), /in fast mode/);
 });
 
+test("the implementer preloads the tdd skill it is told to follow", () => {
+  // It has no Skill tool, so a skill it is not given at startup is one it never sees.
+  assert.match(read("agents/implementer.md"), /^skills:\n  - ultraflow:tdd$/m);
+  assert.ok(existsSync(join(ROOT, "skills/tdd/SKILL.md")));
+});
+
 test("the reviewer reports spec and standards apart, and its verdict counts majors", () => {
   const reviewer = read("agents/reviewer.md");
   assert.match(reviewer, /Spec findings/);
