@@ -12,11 +12,11 @@ Goal: agree what done means, and why, before anything is built. Nothing is imple
 - Use `project --text "request"` to locate accepted decisions, existing plans and remaining questions. Confirm the authoritative version in the project. Carry unresolved design choices forward as named open decisions. Collect related questions in a single round with a concrete example and tradeoffs for each.
 - Read the code the request touches: Glob and Grep first, then Read. Note how it works today and what the change would touch.
 - Never ask what the code, the docs or the request already answer. Never reopen a decision the user has made.
-- Facts are yours to find; decisions are the user's. For a fact about a library or an external API, dispatch the `researcher` agent. For a fact about this repository, search it. Do not ask the user for either.
+- Facts are yours to find; decisions are the user's. For a fact about a library or an external API, dispatch the `researcher` agent. If it must reconcile conflicting sources or understand complex interactions, dispatch it with model `sonnet` at medium effort. For a fact about this repository, search it. Do not ask the user for either.
 
 ## 2. Ask in rounds
 
-- Route architecture and cross-cutting design decisions to the read-only `ultraflow:planner` (Opus high). Give it only the relevant constraints and interfaces. Keep independent design review separate.
+- Route architecture and cross-cutting design decisions to the read-only `ultraflow:planner` (Opus medium). Give it only the relevant constraints and interfaces. Keep independent design review separate.
 - Map the open decisions. Some depend on others.
 - A round asks the decisions whose prerequisites are settled, at most three. Number them. A yes-or-no question gets your recommended answer, worded so that a plain "yes" accepts it. A how-to-build question gets no recommendation (see the last bullet).
 - Wait for the answers, then work out what is open next. A question that depends on an unanswered one waits for a later round.

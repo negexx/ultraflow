@@ -33,7 +33,7 @@ test("creates the workspace with routing from models.json and the given commands
     const settings = JSON.parse(readFileSync(join(root, ".claude", "settings.json"), "utf8"));
     assert.equal(settings.model, "sonnet");
     assert.equal(settings.worktree.baseRef, "head");
-    assert.equal(settings.effortLevel, "high");
+    assert.equal(settings.effortLevel, "medium");
 
     assert.ok(existsSync(join(root, "docs", "decisions", "0001-template.md")));
     assert.ok(!existsSync(join(root, ".claude", "agents")), "no project agents are generated");

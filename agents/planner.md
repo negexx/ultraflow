@@ -2,7 +2,7 @@
 name: planner
 description: Writes an implementation plan with trade-offs and risks for standard and critical work. Read-only. Use before critical changes and for any architecture decision.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Glob
 ---
 

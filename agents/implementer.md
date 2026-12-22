@@ -2,6 +2,7 @@
 name: implementer
 description: Implements one task with TDD and reports the result. The task is a plan step, or in fast mode one change with its check. Use for every code change in any mode.
 model: sonnet
+effort: medium
 tools: Read, Edit, Write, Bash, Glob, Grep
 skills:
   - ultraflow:tdd

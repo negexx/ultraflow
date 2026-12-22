@@ -93,3 +93,43 @@ test("classifies by risk across domains and deployment paths",()=>{
   assert.equal(classify({text:"Implement multi-tenant routing"}).mode,"critical");
   assert.equal(classify({text:"Add report filters"}).mode,"standard");
 });
+
+test("a keyword alone only suggests critical", () => {
+  const r = classify({ text: "fix the login button alignment" });
+  assert.equal(r.mode, "critical");
+  assert.equal(r.advisory, true);
+  assert.equal(classify({ paths: ["src/auth/a.ts"] }).advisory, true);
+  assert.equal(classify({ text: "add a helper" }).advisory, undefined);
+  assert.equal(classify({ paths: [".github/workflows/a.yml"] }).advisory, undefined);
+  assert.equal(classify({ text: "fix login", override: "critical" }).advisory, undefined);
+});
+
+test("typo and docs requests are Fast even when they name a risky area", () => {
+  for (const text of ["fix typo on the password reset page", "improve the architecture docs", "update the README"])
+    assert.equal(classify({ text }).mode, "fast", text);
+});
+
+test("a docs or typo mention does not hide a second change", () => {
+  for (const text of ["fix typo and rotate the API token", "fix the auth bypass described in the docs",
+    "update the docs and the password hashing", "fix typo. Rotate the API token"])
+    assert.equal(classify({ text }).mode, "critical", text);
+  assert.equal(classify({ text: "fix typo", paths: ["src/auth/login.ts"] }).mode, "critical");
+});
+
+test("a typo request with a second change in any wording is not Fast", () => {
+  for (const text of ["fix typo & rotate the API token", "fix typo\nrotate the API token", "fix typo while rotating the payment secrets",
+    "fix typo - remove the login check", "fix typo (disable access control)", "fix typo in the permission check that lets guests in",
+    "fix typo in the migration that drops the users table"])
+    assert.equal(classify({ text }).mode, "critical", text);
+});
+
+test("the early Fast exit accepts documents only, and deployment paths stay firm", () => {
+  for (const path of ["infra/iam/permissions.yml", "k8s/secrets.yaml", "deploy/prod.yaml"]) {
+    const r = classify({ text: "fix typo", paths: [path] });
+    assert.equal(r.mode, "critical", path);
+    assert.equal(r.advisory, undefined, path);
+  }
+  assert.equal(classify({ text: "fix typo", paths: ["config/auth.json"] }).mode, "critical");
+  assert.equal(classify({ text: "fix login", paths: [".github/workflows/r.yml"] }).advisory, undefined);
+  assert.equal(classify({ paths: ["infra/auth/main.tf"] }).advisory, undefined);
+});

@@ -3,33 +3,71 @@
     "orchestrator": {
       "route": "session",
       "model": "sonnet",
-      "effort": "high"
+      "effort": "medium"
     },
     "implementer": {
       "route": "native",
-      "model": "sonnet"
+      "model": "sonnet",
+      "effort": "medium"
     },
     "reviewer": {
       "route": "native",
-      "model": "sonnet"
+      "model": "sonnet",
+      "effort": "medium"
     },
     "planner": {
       "route": "native",
       "model": "opus",
-      "effort": "high"
+      "effort": "medium"
     },
     "researcher": {
       "route": "native",
-      "model": "haiku"
+      "model": "haiku",
+      "effort": "high"
     },
     "explorer": {
       "route": "native",
-      "model": "haiku"
+      "model": "haiku",
+      "effort": "high"
     },
     "branch-reviewer": {
       "route": "native",
       "model": "opus",
       "effort": "medium"
+    }
+  },
+  "routing": {
+    "efforts": {
+      "haiku": "high",
+      "sonnet": "medium",
+      "opus": "medium"
+    },
+    "matrix": {
+      "trivial": {
+        "low": "haiku",
+        "medium": "haiku",
+        "high": "sonnet"
+      },
+      "easy": {
+        "low": "haiku",
+        "medium": "sonnet",
+        "high": "sonnet"
+      },
+      "medium": {
+        "low": "sonnet",
+        "medium": "sonnet",
+        "high": "opus"
+      },
+      "hard": {
+        "low": "sonnet",
+        "medium": "opus",
+        "high": "opus"
+      },
+      "extreme": {
+        "low": "opus",
+        "medium": "opus",
+        "high": "opus"
+      }
     }
   }
 }

@@ -116,7 +116,7 @@ test("checkpoints survive damage, keep original bytes and cannot replace valid w
   run("recover","--apply");
   assert.deepEqual(run("status").active,["web"]);
   assert.match(sessionContext(loadModels(),root),/reconcile/);
-  assert.deepEqual(loadModels().roles.planner,{route:"native",model:"opus",effort:"high"});
+  assert.deepEqual(loadModels().roles.planner,{route:"native",model:"opus",effort:"medium"});
 });
 
 test("live endpoint restricts origins and streams changes, errors, repairs and new docs", {timeout:14000},async t=>{

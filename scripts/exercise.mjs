@@ -87,10 +87,11 @@ async function exercise(jobs) {
     assert.equal(run("recover","--apply").status,"missing");
     commit();
     cli("verify","formats","all","--",process.execPath,"check.mjs","email","print");
-    const reviewed=run("review","--evidence","Fixture outputs matched both expectations");
-    assert.equal(reviewed.acceptance[0].stage,"reviewed");
+    run("review","--evidence","Fixture outputs matched both expectations");
+    const {acceptance}=run("status");
+    assert.equal(acceptance[0].stage,"reviewed");
     assert.match(readFileSync(cli("dashboard").trim(),"utf8"),/Both enabled/);
-    return {jobs,batches,passed:reviewed.acceptance[0].counts.passed,ms:Math.round(performance.now()-started)};
+    return {jobs,batches,passed:acceptance[0].counts.passed,ms:Math.round(performance.now()-started)};
   } finally { rmSync(temp,{recursive:true,force:true}); }
 }
 

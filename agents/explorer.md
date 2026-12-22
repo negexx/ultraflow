@@ -2,6 +2,7 @@
 name: explorer
 description: Map a repository boundary before planning or diagnosing an unfamiliar subsystem.
 model: haiku
+effort: high
 tools: Read, Glob, Grep
 ---
 

@@ -2,6 +2,7 @@
 name: researcher
 description: Verify an API or language rule against versioned primary documentation.
 model: haiku
+effort: high
 tools: Read, Glob, Grep, WebFetch, WebSearch
 ---
 
