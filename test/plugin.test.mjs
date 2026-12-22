@@ -135,3 +135,21 @@ test("the session context tells Claude to verify PR review comments before actin
 test("the tracker skill makes the issue required in standard and critical mode", () => {
   assert.match(read("skills/tracker/SKILL.md"), /required/);
 });
+
+test("brainstorm asks why first and plays its understanding back before the spec", () => {
+  const skill = read("skills/brainstorm/SKILL.md");
+  assert.ok(skill.indexOf("ask only why") > 0 && skill.indexOf("ask only why") < skill.indexOf("A round asks"));
+  assert.ok(skill.indexOf("## 3. Play it back") > 0 && skill.indexOf("## 3. Play it back") < skill.indexOf("## 4. Write the spec"));
+});
+
+test("brainstorm marks assumptions, recommends an approach and sizes the spec", () => {
+  const skill = read("skills/brainstorm/SKILL.md");
+  assert.match(skill, /^Assumptions:/m);
+  assert.match(skill, /Recommend one/);
+  assert.doesNotMatch(skill, /no recommendation|unranked/);
+  assert.match(skill, /A small change/);
+});
+
+test("the plan check asks what the spec left to guess", () => {
+  assert.match(read("skills/plan/SKILL.md"), /\(6\)[^\n]*guess/);
+});

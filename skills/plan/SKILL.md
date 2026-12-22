@@ -49,9 +49,9 @@ List up to five likely failure inputs no step's test covers (empty, malformed, t
 
 ## Plan check (standard mode)
 
-Dispatch `reviewer` once with spec path, plan and repository (no session history), saying the input is a plan, not a diff. Ask in order for: (1) paraphrase, two sentences on what it builds and two on how the code works today, where an unparaphrasable step is a blocker; (2) choices left to the implementer, each a blocker; (3) Modify or Delete paths that do not exist; (4) unmapped criteria; (5) new helpers that already exist. Report blockers and majors by step; empty is valid.
+Dispatch `reviewer` once with spec path, plan and repository (no session history), saying the input is a plan, not a diff. Ask in order for: (1) paraphrase, two sentences on what it builds and two on how the code works today, where an unparaphrasable step is a blocker; (2) choices left to the implementer, each a blocker; (3) Modify or Delete paths that do not exist; (4) unmapped criteria; (5) new helpers that already exist; (6) what the spec leaves you to guess, or looks assumed rather than asked for. Report blockers and majors by step; empty is valid.
 
-Fix every blocker. It runs once, so say which steps changed. No report: dispatch once more; still none, say the plan check did not run and ask before building.
+Take any (6) finding that only the user can answer to the user; do not settle it yourself. Fix every blocker. It runs once, so say which steps changed. No report: dispatch once more; still none, say the plan check did not run and ask before building.
 
 ## Where it goes
 
