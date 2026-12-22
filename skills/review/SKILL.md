@@ -16,6 +16,12 @@ description: Use after each completed task (reviewer agent), before a critical b
 - Do not merge the two parts. A change can pass one and fail the other.
 - Never skip a review to save time.
 
+## Independent counterexample review
+
+Before final review of critical work, dispatch a fresh read-only branch-reviewer in counterexample mode. Provide the requirements, affected interfaces and actual evidence. Ask for the strongest plausible false acceptance and false rejection for each invariant, including combinations across task boundaries. Have the coordinator reproduce candidates on the integrated code. Record concrete inputs, expected and actual outcomes. Distinguish proposed tests from executed checks.
+
+For each confirmed defect create a pending regression task or reopen the affected one. Record `change challenge ID --regression TASK --note "input, expected and actual behavior"`. Reconfirm critical plan approval after the change. Require a failing test, fix, passing regression and independent review. Repeat the challenge after fixes. Report unresolved findings and missing coverage. Only record `--counterexamples` with actual independent evidence.
+
 ## Smells to look for
 
 These are judgement calls, not violations. A project rule that endorses the pattern overrides them.

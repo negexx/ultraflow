@@ -1,5 +1,9 @@
 ultraflow
 
+The dashboard embeds Instrument Sans, Copyright 2022 The Instrument Sans Project Authors.
+The SIL Open Font License 1.1 is included in dashboard/OFL.txt and in generated HTML.
+Dashboard design guidance and the font resource came from Taste Skill 2.6 (https://github.com/Leonxlnx/taste-skill).
+
 This plugin adapts ideas from the projects below. The skill and command text in skills/ and commands/ is written for ultraflow; no upstream file is copied verbatim.
 
 - obra/superpowers (https://github.com/obra/superpowers), MIT License, Copyright (c) 2025 Jesse Vincent.

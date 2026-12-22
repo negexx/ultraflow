@@ -9,6 +9,7 @@ Goal: agree what done means, and why, before anything is built. Nothing is imple
 
 ## 1. Look before you ask
 
+- Use `project --text "request"` to locate accepted decisions, existing plans and remaining questions. Confirm the authoritative version in the project. Carry unresolved design choices forward as named open decisions. Collect related questions in a single round with a concrete example and tradeoffs for each.
 - Read the code the request touches: Glob and Grep first, then Read. Note how it works today and what the change would touch.
 - Never ask what the code, the docs or the request already answer. Never reopen a decision the user has made.
 - Facts are yours to find; decisions are the user's. For a fact about a library or an external API, dispatch the `researcher` agent. For a fact about this repository, search it. Do not ask the user for either.

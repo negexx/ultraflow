@@ -31,6 +31,12 @@ If full is true, the change is critical, or coverage is uncertain, run the full 
 5. Report each command with pass or fail. Quote failing lines verbatim.
 6. A behaviour change without a test: say it is untested. Do not claim it is tested.
 
+## Executable acceptance
+
+Read full `change status ID`. Use a separate command for each testable criterion, declared with `change criterion ID KEY --title TEXT --check CMD`. Where the expected population is fixed, add `--cases N`. Its command must emit one JSON object with integer passed, failed and skipped counts on stdout. Inspect the runner to ensure it checks the intended behavior. Include both valid and invalid examples and a negative control that fails if the behavior is absent.
+
+After integrating all tasks and committing code when authorized, run `verify ID KEY -- executable args` for each declared command. Inspect the result, counts and commit. Rerun stale or interrupted evidence. For manual criteria state exactly what was observed and what remains unverified. Keep observations separate from automated verification.
+
 ## Words that mean you have not verified
 
 "should", "probably", "seems to", "looks correct", "done", "great". If you are about to write one before the output exists, run the command first.

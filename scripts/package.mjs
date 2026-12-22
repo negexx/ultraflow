@@ -18,7 +18,8 @@ const paths = [
   ".claude-plugin/icon.png", ".claude-plugin/marketplace.json", ".claude-plugin/plugin.json",
   "agents/*.md", "commands/*.md", "skills/*/SKILL.md", "hooks/*.mjs", "hooks/hooks.json",
   "scripts/ultraflow.mjs", "lib/*.mjs", "config/models.json", "docs/cli.md",
-  "dashboard/index.html", "dashboard/app.js", "dashboard/graph.js", "dashboard/live.js", "dashboard/style.css", "README.md", "LICENSE", "NOTICE"
+  "dashboard/index.html", "dashboard/app.js", "dashboard/graph.js", "dashboard/live.js", "dashboard/style.css",
+  "dashboard/font.css", "dashboard/OFL.txt", "README.md", "LICENSE", "NOTICE"
 ];
 // Use the tree and a fixed timestamp so equivalent commits yield the same archive.
 const tree = git("rev-parse",head + "^{tree}").toString().trim();

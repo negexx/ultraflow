@@ -16,6 +16,8 @@ Use the read-only `ultraflow:planner` (Opus high) for architecture and implement
 - Wide mechanical changes (a rename, or a retyped shared value used across the codebase) use expand, migrate, contract. Expand adds the new form beside the old. Each migrate step moves one batch of callers, sized by blast radius. The contract step deletes the old form once no caller remains.
 - Expose parallel work by default. Record only true prerequisites with --after. Stabilize shared contracts first, split independent consumers into separate tasks, then join with an integration check where needed. List every written path with --file including tests, lockfiles and generated outputs. Declare shared databases, ports, services and other exclusive resources with --resource. Avoid false dependencies based on list order.
 - Declare read dependencies with --input and relevant ADRs or specs with --ref docs/...md. Assign --cost 1 through 1000 only when relative effort differs meaningfully. The default is one. The scheduler adds a task’s cost to its longest remaining downstream chain.
+- Attach accepted decisions with `--decision CHANGE/KEY`. Declare cross-change prerequisites with `--needs CHANGE/TASK` or `--needs CHANGE` for a release. Include a separate integrated acceptance command per testable criterion. For counted suites state how many cases must actually run and how to detect skipped cases.
+- Read project capacity and jobs. Reserve simultaneous capacity with `--units N` where workers vary in cost. Keep duration estimates in `--cost`. Use `--complexity high` for difficult implementations.
 - Keep each step small enough that one implementer finishes it in one pass.
 
 ## Write each step

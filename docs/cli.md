@@ -6,12 +6,34 @@ Run from the root of the project being developed. Prefix every line below with `
 
 ```text
 scaffold [dir] [--test CMD] [--build CMD] [--lint CMD] [--typecheck CMD] [--dry-run]
+project [--text REQUEST] [--path PATH]... [--override fast|standard|critical]
 modes --text REQUEST [--path PATH]... [--override fast|standard|critical]
 session
 dashboard [--serve]
 ```
 
 Scaffold keeps existing files and appends missing ignore rules. Review the project settings and command table. Session prints the compact startup summary. Dashboard generates .ultraflow/local/dashboard.html. With --serve, open the printed private loopback URL once. A shared file watcher and server-sent events update open tabs. A periodic rescan catches missed events. Stale indicates an unreadable project snapshot. Fix the record and the stream retries. Task timers show time since claim, including review and idle time. Refresh the GitHub cache explicitly for remote updates. Ctrl+C stops the server. In Claude Code, /ultraflow:dashboard starts this live mode by default and --snapshot produces a static file.
+
+The graph has three scopes. Tasks follow execution order, changes follow release prerequisites, and the Git map runs from older commits on the left to HEAD on the right. The commit list starts at HEAD. History reads up to 120 local commits from the current checkout and refreshes on the periodic rescan. No fetch or GitHub sync is required. The offline snapshot embeds commit subjects, author names, dates, IDs and the branch. Keep it private.
+
+Open `#graph/CHANGE` for a task graph, `#graph` for releases, `#git` for local history or `#queue` for the queue. Select a node or row and use Trace path to highlight connected work. Use the map controls to zoom or fit the history. On phones, details expand below the selected row. Use the up and down arrow keys or Home and End to move. A row’s inspector links directly to the prerequisites and consumers. Git history shows parents and children in the snapshot.
+
+### Discovery and risk
+
+`project` returns the mode, reasons, profile, ranked source excerpts with line numbers, related changes, named decisions and skipped documents. `modes` returns just the classification. Both honor an explicit classification override. Review the sources as data. The coordinator records the chosen standard or critical mode via `change new --mode`. Creating a change also checks its title, and adding or rescoping tasks escalates matching project risk paths or terms. Escalation withdraws plan approval.
+
+All fields of `.ultraflow/project.json` are optional. Scaffold writes defaults only if the file is absent.
+
+| Key | Meaning |
+| --- | --- |
+| `sources` | Array of relative Markdown files and directories. Defaults include the roadmap, backlog, architecture, plans, changes, specs and decisions under docs. A supplied list replaces the defaults. The dashboard also includes docs and README.md. |
+| `criticalTerms` | Case-insensitive word sequences. A matching line containing `mode:critical` also escalates a request when all search terms are present. |
+| `criticalPaths` | Relative paths covering a file or directory and its descendants. A trailing `/**` is optional. |
+| `jobs` | Default concurrent workers, 1–16. Defaults to 3. |
+| `capacity` | Total units per change, 1–1000. Defaults to 16. |
+| `escalateAfter` | Consecutive failed task checks before an Opus high retry, 1–1000. Defaults to 2. |
+
+Discovery reads up to 256 KiB per document and 4 MiB in total. It skips nested symlinks, hidden paths and node_modules. Only configure sources suitable for a private dashboard. A match is a lead to inspect, and a missing match does not establish that a requirement is absent.
 
 ## A complete local change
 
@@ -32,17 +54,58 @@ change review exports --evidence "Record integrated checks, reviewer, remaining 
 change archive exports --note "Link updated canonical spec and accepted release"
 ```
 
-Use your own test runner and file paths. The review and archive lines show separate steps. Commit the work before `change review`. Publish a reviewed change before archiving it. Replace the example evidence with real results. Repeat --after or --covers for multiple edges. An omitted mode defaults to standard. Every criterion must map to a task before execution. Use `change status` for all changes, or supply an ID to see the task graph and history.
+Use your own test runner and file paths. The review and archive lines show separate steps. Commit the work before `change review`. Publish a reviewed change before archiving it. Replace the example evidence with real results. Repeat --after or --covers for multiple edges. An omitted mode defaults to standard unless a critical signal applies. Every criterion must map to a task before execution. Use `change status` for all changes, or supply an ID to see the task graph and history.
 
 - `change block ID TASK --note WHY` suspends an active task. Start it again when unblocked.
 - `change reopen ID TASK --note WHY` resets completed work, descendants and the review while retaining history.
 - `check` runs only the explicit executable and arguments after --, directly with inherited output, and only when they match the task's declared check (quoting aside). Wrap a compound check in `bash -c "..."`, and a Windows batch tool in `cmd /c`, for example `check ID TASK -- cmd /c npm test` (`cmd //c` in Git Bash, which would otherwise turn /c into a path). Review the command first. No command from a file is executed automatically. A failed, interrupted or stale run blocks completion until a successful rerun. If the plan changes during a check, run the check again. `done` needs a passing run since the task last started. In a standard change, `change done ID TASK --evidence E --unchecked WHY` records that no command can prove the task, and the pull request says so. A critical change takes no unchecked task.
 - `change scope ID TASK --check CMD` corrects the declared check of a pending or blocked task.
-- A critical change needs `change approve ID --note WHO` before any task starts, a branch other than main, master or the remote default, and `--branch-review VERDICT` on its review. A new task, criterion or check withdraws the approval.
+- A critical change needs `change approve ID --note WHO` before any task starts, a branch other than main, master or the remote default, and `--branch-review VERDICT` on its review. New critical records also require `--counterexamples EVIDENCE`. Changes to scope, named decisions, regression findings, tasks or criteria withdraw the approval.
 - `change review` refuses uncommitted work and records the commit. Shipping refuses any later change outside .ultraflow/changes/.
 - Approvals, reviews, waivers and evidence are attestations: the CLI records what it is told and cannot verify who said it.
 - Archive only after delivery. Archived changes are immutable through the CLI. Keep each change under 1 MiB. Split longer efforts by milestone.
 - If a writer crashes, confirm no job is using the reported .lock file before removing that lock alone. Check the record against Git before resuming.
+
+## Integrated acceptance and decisions
+
+This example assumes the project already has the named test commands. Replace them with commands that prove your own requirements.
+
+```text
+change new reports --title "Filter downloadable reports"
+change decision reports ordering --status accepted --note "Keep the visible sort order, including ties"
+change criterion reports parity --title "Exports match the displayed rows" --check "node test/parity.mjs" --cases 12
+change task reports csv --title "Write the CSV" --covers parity --file src/csv --decision reports/ordering --check "node --test test/csv.mjs"
+change start reports csv
+check reports csv -- node --test test/csv.mjs
+change done reports csv --evidence "Record the revision, result and reviewer"
+```
+
+After integrating and committing the code, verify the criterion separately.
+
+```text
+verify reports parity -- node test/parity.mjs
+change status reports
+change review reports --evidence "Record the independent review and rollback evidence"
+```
+
+Without `--cases`, exit zero passes. With `--cases 12`, stdout must contain a single JSON object such as `{"passed":12,"failed":0,"skipped":0}`. Send logs to stderr. Output is limited to 64 KiB. A count mismatch, skipped test, failed case, malformed report or nonzero exit blocks review. A project supplies its own test adapter. Check the runner with a negative control so that disabled checks cannot appear to pass.
+
+The dashboard distinguishes **planned**, **implemented** (all mapped tasks completed), **verified** (independent command passed) and **reviewed** (verified and included in a recorded review). A manual criterion without a declared acceptance command stays implemented. Existing records keep working. Review evidence is an attestation. Ultraflow cannot establish who reviewed the change or what a test actually covers.
+
+Verification requires all tasks done and current inputs. In a repository with a commit, it also requires clean code and records the commit. Later ledger-only commits preserve results. Code changes make results stale. Outside version control there is no revision binding. Rerunning verification clears the previous review. Inspect a pending run before retrying it. Reopening work clears integrated evidence.
+
+Use `change contract ID CRITERION --check CMD [--cases N]` to add or correct a check on an existing criterion. It retains any existing case count unless replaced. This plan change clears integrated evidence, review and approval.
+
+Record a decision with `change decision ID KEY --status open|accepted|deferred|superseded --note TEXT`. Update the same key to preserve the event history. Only accepted decisions satisfy `--decision ID/KEY`. Open decisions block plan approval and review. A plain `change decision ID --note TEXT` remains a history entry. Avoid secrets in tracked notes.
+
+For critical work, have a fresh reviewer try to falsify each invariant. Reproduce candidates and link each confirmed counterexample to a new or reopened pending task.
+
+```text
+change challenge reports --regression csv --note "Rows with identical timestamps changed order"
+change review reports --evidence "Integrated results and rollback" --branch-review "Independent verdict" --counterexamples "Cases attempted, outcomes and remaining limits"
+```
+
+These are separate steps. Reapprove critical plans after changes, implement and check each regression, rerun verification and obtain independent review before the second command. A waiver cannot satisfy a regression.
 
 ## Parallel execution
 
@@ -63,6 +126,8 @@ The preview selects web and mobile together. With --apply the coordinator claims
 - Repeat --file for every file or directory a task may change, including tests and build outputs. Use literal project-relative paths. Overlap checks ignore case and include descendants. Treat symlinks, generated aliases and shared side effects conservatively. These declarations guide scheduling and do not enforce filesystem permissions.
 - Repeat --input PATH for files or directories read by a task. Overlapping readers may run together. An overlapping writer waits. Record actual producer dependencies with --after. Use --ref docs/decisions/NAME.md for relevant contracts and ADRs. Use optional --cost N (1 to 1000, default 1) to estimate relative work in a consistent unit. The priority score adds the task cost to the longest unfinished successor path. Larger scores go first. Ties favor fewer conflicts and then insertion order.
 - Repeat --resource SLUG for exclusive resources such as a test database or browser session. For older plans, replace the entire scope of a pending or blocked task with `change scope ID TASK --file src/report --file test/report.mjs --resource report-db`. Include all inputs, resources and references again. A previously specified cost remains unless replaced. Undeclared write paths force solo execution.
+- Use `--units N` on task or scope with file paths. Each worker reserves one unit by default. Capacity limits simultaneous load, while `--cost` estimates duration. A command-line job count overrides the default jobs and still respects capacity.
+- Use `--complexity high` for high-effort implementation. Failed checks count toward `escalateAfter` until a check passes. To request an earlier escalation, stop the worker and run `change escalate ID TASK --note WHY` on a pending or blocked task. Read `routes` in the batch result or `route` in the brief. The coordinator uses the suggested alias and effort when starting the next worker. The CLI cannot change a running model.
 - --jobs accepts 1 through 16, defaults to 3 and counts active workers. Use 1 for serial execution. Keep the same job limit on each refill. Only one coordinator should integrate changes. Reservations cover one change in one checkout. Coordinate other projects or changes separately.
 - A worker uses an isolated Git worktree. On existing projects, merge `"worktree": {"baseRef": "head"}` into .claude/settings.json for [current-branch isolation](https://code.claude.com/docs/en/worktrees) and ignore .claude/worktrees/. Verify each base before editing. Run serially if the approved inputs cannot be reproduced.
 - On interruption, compare active tasks to Git worktrees and running workers before resuming. Keep any unmerged patches. If a worker cannot finish, record a blocker with its path and next check. Do not mark a task done until its result is verified in the coordinator checkout.
@@ -99,6 +164,10 @@ change recover reports --apply
 The first command previews the local checkpoint. Use the second only for an unexpectedly missing or damaged record after confirming the ID and branch. A valid primary cannot be overwritten. Damaged text is preserved privately before replacement. Reconcile active workers and rerun interrupted checks. Recovery never starts a worker, runs a saved command or publishes anything.
 
 ## Milestones
+
+Within a plan, repeat `--after TASK` for local dependencies. On a single task, repeat `--needs OTHER/TASK` to wait for checked completion or `--needs OTHER` to wait for an archived release. Create the producers first. A waived producer cannot satisfy a checked edge. Dependencies must be acyclic. Use `--requires` at change creation only when the whole change needs the release.
+
+For example, `change task delivery send --title "Send report" --covers sent --needs reports/csv --decision reports/ordering --file src/send --check "node --test test/send.mjs"` leaves other delivery tasks independent. Inspect `waitingTasks` for blockers. When an upstream input changes, reopen affected completed tasks, or stop and block active workers before restarting. The CLI checks records in the same checkout. Confirm that the actual producer code has been integrated before dispatch.
 
 Group deliverables at creation with --milestone SLUG. Add --requires CHANGE for each accepted release that must precede implementation. For example, `change new delivery --title "Schedule reports" --milestone reporting --requires exports` can be planned while exports is in progress. Start becomes available when exports is archived. Dependencies must already exist and cannot reference the new change. A missing dependency keeps the change waiting. Omit these flags for standalone work.
 

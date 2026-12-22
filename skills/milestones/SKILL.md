@@ -19,7 +19,7 @@ For example, a reporting service could first expose a single read-only report, t
 
 - Identify shared contracts, version skew, data ownership, external approvals, capacity limits and failure isolation. Separate hard prerequisites from preferred order. Mark the longest dependency chain and the work that can proceed independently.
 - Assign an owner to each integration boundary. Record irreversible decisions in an ADR. Define compatibility during rollout and what must remain intact for rollback.
-- Group changes with `change new ID --title "Outcome" --milestone NAME`. Use repeatable `--requires ID` only for releases that must already be accepted before implementation starts. Create predecessors first. Archive each after acceptance. Use task-level --after inside a change.
+- Group changes with `change new ID --title "Outcome" --milestone NAME`. Use repeatable `--requires ID` only for releases that must already be accepted before implementation starts. Create predecessors first. Archive each after acceptance. Use `--after TASK` within a change. For just one dependent task, use `--needs CHANGE` for a release or `--needs CHANGE/TASK` for an integrated checked task. Verify the producer’s code is present. Avoid artificial barriers for independent work.
 - Detail only the nearest deliverable through the change and plan skills. Every acceptance criterion gets an observable check. Avoid parallel edits to the same files or shared state.
 
 ## Release and learn
