@@ -9,7 +9,7 @@ Use when the project spans releases, teams or integration boundaries. A small is
 
 ## Choose outcomes
 
-Read the request, principles, architecture decisions, existing roadmap and `change status --compact`. Use `ultraflow:planner` (Opus high) to plan releases and architecture boundaries. Name the consumer and the result they should observe. Map the shortest path from an input to a useful outcome, including a failure path. Find the biggest unproven assumption and design a cheap experiment with a stop condition if needed.
+Read the request, principles, architecture decisions, existing roadmap and `change status --compact`. Use `ultraflow:planner` (Opus medium) to plan releases and architecture boundaries. Name the consumer and the result they should observe. Map the shortest path from an input to a useful outcome, including a failure path. Find the biggest unproven assumption and design a cheap experiment with a stop condition if needed.
 
 Write docs/roadmap.md. Each row has a milestone ID, outcome, change IDs, hard prerequisites, exit check and recovery plan. Aim for a thin end-to-end release first. If a partial rollout cannot serve a real user, pick a narrower audience, a read-only preview or a shadow run with measurable parity. A milestone should still be useful if later work is cancelled.
 

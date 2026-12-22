@@ -53,7 +53,7 @@ The optional `.ultraflow/project.json` lets a project choose its own vocabulary 
 }
 ```
 
-In this example, a worker reserving three units can run alongside one worker reserving a single unit. A task that fails its check twice gets an Opus high recommendation on retry. The coordinator controls dispatch. Model aliases remain unpinned.
+In this example, a worker reserving three units can run alongside one worker reserving a single unit. A task that fails its check twice gets an Opus medium recommendation on retry. The coordinator controls dispatch. Model aliases remain unpinned.
 
 ## How a change moves through Ultraflow
 
@@ -111,11 +111,12 @@ See [parallel execution](docs/cli.md#parallel-execution) for scope declarations,
 
 | Responsibility | Default |
 | --- | --- |
-| Architecture and planning | Opus, high effort |
-| Implementation and task review | Sonnet |
+| Architecture and planning | Opus, medium effort |
+| Implementation | Haiku, Sonnet or Opus, by task complexity and failure cost ([matrix](docs/cli.md#parallel-execution)). Sonnet, medium effort, when unrated. |
+| Task review | Sonnet, medium effort |
 | Independent branch review | Opus, medium effort |
-| Exploration and research | Haiku |
-| Coordination | Current Claude Code session. New scaffolds select Sonnet, high effort. |
+| Exploration and research | Haiku, high effort. Sonnet, medium effort, when sources conflict. |
+| Coordination | Current Claude Code session. New scaffolds select Sonnet, medium effort. |
 
 The [routing configuration](config/models.json) and [agent definitions](agents) are checked together by the test suite. Existing project settings are preserved.
 

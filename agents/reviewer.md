@@ -2,6 +2,7 @@
 name: reviewer
 description: Reviews one task's diff against its spec and plan step for correctness, security and conventions. Read-only. Use after every implementer task.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 

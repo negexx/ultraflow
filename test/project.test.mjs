@@ -133,7 +133,7 @@ test("capacity applies to claims, direct starts and refill. Retries promote the 
   assert.throws(()=>task("batch","huge","--units","4"),/capacity/);
   const claim=run("batch","batch","--apply");
   assert.deepEqual(claim.selected,["one","three"]);
-  assert.equal(claim.routes.one.effort,"high");
+  assert.deepEqual([claim.routes.one.model,claim.routes.one.effort],["opus","medium"]);
   assert.throws(()=>run("start","batch","two"),/capacity/);
   write("check.mjs","process.exit(1)");
   for (let i=0;i<2;i++) assert.throws(()=>check("batch","one"),/failed/);
@@ -280,4 +280,17 @@ test("Git snapshots keep local subjects and parent IDs, escape markup and omit b
   git("checkout","-q","--detach",base);
   assert.equal(gitHistory(root).branch,"Detached HEAD");
   assert.equal(gitHistory(root).commits.length,1);
+});
+
+test("task ratings are stored, routed and refused when misspelled",t=>{
+  const {run,plan,task}=setup(t);
+  plan("rated");
+  task("rated","docs","--complexity","trivial","--failure-cost","low");
+  task("rated","core","--complexity","medium","--failure-cost","high");
+  assert.equal(run("brief","rated","docs").route.model,"haiku");
+  assert.equal(run("brief","rated","core").route.model,"opus");
+  assert.throws(()=>task("rated","bad","--failure-cost","huge"),/failure-cost/);
+  assert.throws(()=>task("rated","bad","--complexity","simple"),/complexity/);
+  assert.throws(()=>run("start","rated","docs","--failure-cost","low"),/with task/);
+  assert.equal(run("status","rated").tasks.length,2);
 });

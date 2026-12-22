@@ -31,7 +31,7 @@ All fields of `.ultraflow/project.json` are optional. Scaffold writes defaults o
 | `criticalPaths` | Relative paths covering a file or directory and its descendants. A trailing `/**` is optional. |
 | `jobs` | Default concurrent workers, 1–16. Defaults to 3. |
 | `capacity` | Total units per change, 1–1000. Defaults to 16. |
-| `escalateAfter` | Consecutive failed task checks before an Opus high retry, 1–1000. Defaults to 2. |
+| `escalateAfter` | Consecutive failed task checks before an Opus medium retry, 1–1000. Defaults to 2. |
 
 Discovery reads up to 256 KiB per document and 4 MiB in total. It skips nested symlinks, hidden paths and node_modules. Only configure sources suitable for a private dashboard. A match is a lead to inspect, and a missing match does not establish that a requirement is absent.
 
@@ -127,7 +127,17 @@ The preview selects web and mobile together. With --apply the coordinator claims
 - Repeat --input PATH for files or directories read by a task. Overlapping readers may run together. An overlapping writer waits. Record actual producer dependencies with --after. Use --ref docs/decisions/NAME.md for relevant contracts and ADRs. Use optional --cost N (1 to 1000, default 1) to estimate relative work in a consistent unit. The priority score adds the task cost to the longest unfinished successor path. Larger scores go first. Ties favor fewer conflicts and then insertion order.
 - Repeat --resource SLUG for exclusive resources such as a test database or browser session. For older plans, replace the entire scope of a pending or blocked task with `change scope ID TASK --file src/report --file test/report.mjs --resource report-db`. Include all inputs, resources and references again. A previously specified cost remains unless replaced. Undeclared write paths force solo execution.
 - Use `--units N` on task or scope with file paths. Each worker reserves one unit by default. Capacity limits simultaneous load, while `--cost` estimates duration. A command-line job count overrides the default jobs and still respects capacity.
-- Use `--complexity high` for high-effort implementation. Failed checks count toward `escalateAfter` until a check passes. To request an earlier escalation, stop the worker and run `change escalate ID TASK --note WHY` on a pending or blocked task. Read `routes` in the batch result or `route` in the brief. The coordinator uses the suggested alias and effort when starting the next worker. The CLI cannot change a running model.
+- Rate each task with `--complexity trivial|easy|medium|hard|extreme` and `--failure-cost low|medium|high` on `change task`. A missing rating counts as medium, and records that say `normal` or `high` complexity read as medium or hard. The matrix and the effort for each model are in [config/models.json](../config/models.json): Haiku at high effort, Sonnet and Opus at medium.
+
+  | Complexity | Low failure cost | Medium | High |
+  | --- | --- | --- | --- |
+  | trivial | Haiku | Haiku | Sonnet |
+  | easy | Haiku | Sonnet | Sonnet |
+  | medium | Sonnet | Sonnet | Opus |
+  | hard | Sonnet | Opus | Opus |
+  | extreme | Opus | Opus | Opus |
+
+- Failed checks count toward `escalateAfter` until a check passes. To request an earlier escalation, stop the worker and run `change escalate ID TASK --note WHY` on a pending or blocked task. Read `routes` in the batch result or `route` in the brief. The coordinator uses the suggested alias and effort when starting the next worker. The CLI cannot change a running model.
 - --jobs accepts 1 through 16, defaults to 3 and counts active workers. Use 1 for serial execution. Keep the same job limit on each refill. Only one coordinator should integrate changes. Reservations cover one change in one checkout. Coordinate other projects or changes separately.
 - A worker uses an isolated Git worktree. On existing projects, merge `"worktree": {"baseRef": "head"}` into .claude/settings.json for [current-branch isolation](https://code.claude.com/docs/en/worktrees) and ignore .claude/worktrees/. Verify each base before editing. Run serially if the approved inputs cannot be reproduced.
 - On interruption, compare active tasks to Git worktrees and running workers before resuming. Keep any unmerged patches. If a worker cannot finish, record a blocker with its path and next check. Do not mark a task done until its result is verified in the coordinator checkout.
