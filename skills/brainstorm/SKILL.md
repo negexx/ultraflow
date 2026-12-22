@@ -16,15 +16,21 @@ Goal: agree what done means, and why, before anything is built. Nothing is imple
 
 ## 2. Ask in rounds
 
+- Why comes first. If the user has not said why they want this, ask only why, in their words, with no options attached, before any other question.
 - Route architecture and cross-cutting design decisions to the read-only `ultraflow:planner` (Opus medium). Give it only the relevant constraints and interfaces. Keep independent design review separate.
 - Map the open decisions. Some depend on others.
-- A round asks the decisions whose prerequisites are settled, at most three. Number them. A yes-or-no question gets your recommended answer, worded so that a plain "yes" accepts it. A how-to-build question gets no recommendation (see the last bullet).
+- A round asks the decisions whose prerequisites are settled, at most three. Number them. A yes-or-no question gets your recommended answer, worded so that a plain "yes" accepts it.
 - Wait for the answers, then work out what is open next. A question that depends on an unanswered one waits for a later round.
-- If the user has not said why they want this, ask about that first, in their words, with no options attached.
-- When there are real alternatives for how to build it, list two or three, unranked. For each, say what it trades off and the condition under which it would fail. Give no recommendation, and ask the user to choose. If the user has handed you the how, pick one and say why.
+- When there are real alternatives for how to build it, list two or three. For each, say what it trades off and the condition under which it would fail. Recommend one and say why, then let the user choose. If the user has handed you the how, take your pick and say so.
 - Stop when no open question would change what gets built.
 
-## 3. Write the spec
+## 3. Play it back
+
+Before writing the spec, restate in a few sentences what the user wants and why. Keep what they said apart from what you assumed, and ask what is wrong or missing. Skip this for a small change: its short spec is the playback.
+
+## 4. Write the spec
+
+Say how big the work is first. A small change (one slice, standard mode) gets Goal, Why, Approach, Assumptions and Acceptance criteria, a line or two each. Anything larger, and all critical work, gets every field.
 
 ```
 Goal: one sentence
@@ -32,6 +38,7 @@ Why: the problem, and for whom
 Non-goals: what this does not do
 Constraints: from the code, .claude/CLAUDE.md and docs/decisions/
 Approach: the chosen approach, and each rejected one with the reason. If none was rejected, say why no alternative was considered.
+Assumptions: each point you filled in yourself, with the reason. None of these counts as the user's decision.
 Risks: each failure mode, and its mitigation or why it is accepted
 Test seams: the public functions or commands the tests will call
 Acceptance criteria:
@@ -39,9 +46,9 @@ Acceptance criteria:
 Open questions: must be empty before planning in critical mode
 ```
 
-## 4. Size it, then get approval
+## 5. Get approval
 
-- Say how big the work is. Use the change skill to persist the agreed delta in docs/changes/<id>.md.
+- Use the change skill to persist the agreed delta in docs/changes/<id>.md.
 - Show the spec and wait for a yes. Changing the spec after approval means asking again.
 
 ## Rules
