@@ -5,19 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="site-kind" content="software">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'nonce-NONCE'; style-src 'nonce-NONCE'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; font-src data:; script-src 'nonce-NONCE'; style-src 'nonce-NONCE'; base-uri 'none'; form-action 'none'">
 <title>Ultraflow</title>
 <style nonce="NONCE">/* styles */</style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32" width="25" aria-hidden="true"><path fill="currentColor" d="M1 4h7v14a8 8 0 0 0 16 0V4h7v14a15 15 0 0 1-30 0zM12.5 4h7v14a3.5 3.5 0 0 1-7 0z"/></svg>Ultraflow</div>
-  <span id="repo"></span>
-  <label class="search"><svg width="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg><input type="search" placeholder="Search project" aria-label="Search project"><kbd>/</kbd></label>
-  <div class="stamp"><span class="dot"></span><span id="connection" role="status">Local</span> <time></time></div>
+  <div class="bar">
+    <div class="brand"><svg viewBox="0 0 36 32" width="33" aria-hidden="true"><g fill="currentColor" transform="translate(6 1) skewX(-12)"><path d="M0 1h7v13a8 8 0 0 0 16 0V1h7v13a15 15 0 0 1-30 0z"/><path d="M11.5 1h7v13a3.5 3.5 0 0 1-7 0z"/></g></svg>Ultraflow</div>
+    <nav aria-label="Workspace"></nav>
+    <div class="utility">
+      <label class="search"><svg width="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" placeholder="Search" aria-label="Search project"><kbd>/</kbd></label>
+      <button id="theme" class="icon-btn" title="Toggle dark theme" aria-label="Dark theme" aria-pressed="false"></button>
+    </div>
+  </div>
+  <div class="context"><span class="crumb"><svg width="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/></svg><span id="repo"></span></span>
+    <div class="stamp"><span class="dot"></span><span id="connection" role="status">Snapshot</span><time></time></div>
+  </div>
 </header>
-<nav aria-label="Workspace"></nav>
 <main id="page"></main>
+<div role="status" id="feedback"></div>
 <dialog aria-labelledby="heading"><div class="tools"><span id="context"></span><button id="close" aria-label="Close details">×</button></div><article></article></dialog>
 <script nonce="NONCE">const project = /* data */;
 /* app */</script>

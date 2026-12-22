@@ -132,7 +132,8 @@ test("critical work takes no unchecked task and needs a branch review", (t) => {
   run("done", "one", "--evidence", "reviewed");
   commit();
   assert.throws(() => run("review", "--evidence", "ok"), /--branch-review/);
-  run("review", "--evidence", "ok", "--branch-review", "branch-reviewer: PASS");
+  assert.throws(()=>run("review", "--evidence", "ok", "--branch-review", "branch-reviewer: PASS"),/counterexamples/);
+  run("review", "--evidence", "ok", "--branch-review", "branch-reviewer: PASS","--counterexamples","Independent boundary review passed");
   assert.equal(run("status").branchReview, "branch-reviewer: PASS");
 });
 

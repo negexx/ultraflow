@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test
+      - run: node scripts/exercise.mjs
       - run: node --check dashboard/app.js
       - run: node --check dashboard/graph.js
       - run: node --check dashboard/live.js

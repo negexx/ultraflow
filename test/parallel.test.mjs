@@ -115,14 +115,63 @@ test("graph ranks unsorted dependencies, represents missing releases and rejects
   const [joinNode,b,a,base]=result.nodes;
   assert.equal(base.item.state,"Missing");
   assert.equal(base.children.length,2);
-  assert.equal(a.x,b.x);
-  assert.notEqual(a.y,b.y);
-  assert.ok(base.x<a.x && b.x<joinNode.x);
+  assert.equal(a.rank,b.rank);
+  assert.notEqual(a.lane,b.lane);
+  assert.ok(base.row<a.row && b.row<joinNode.row);
+  assert.equal(base.lane,joinNode.lane);
+  assert.equal(result.edges.length,4);
   assert.equal(joinNode.parents.length,2);
   assert.equal(layout([{id:"x",after:["y"]},{id:"y",after:["x"]}]),null);
   const c={nextBatch:["a"],deferred:[{id:"b",reason:"resource db"}],waitingFor:[],unmapped:[]};
   assert.equal(taskNode(c,{id:"a",state:"todo"}).state,"Next");
   assert.equal(taskNode(c,{id:"b",state:"todo"}).note,"resource db");
+});
+
+test("the lane graph preserves commit order, prioritizes first parents and reuses joined lanes",()=>{
+  const source=readFileSync(new URL("../dashboard/graph.js",import.meta.url),"utf8");
+  const {layout,graphItems,relatives}=runInNewContext(source+"\n;({layout,graphItems,relatives})",{
+    location:{hash:"#git"},document:{addEventListener(){}},
+    project:{git:{commits:[
+      {id:"head",parents:["base","a","b"]},{id:"b",parents:["base"]},
+      {id:"a",parents:["base"]},{id:"base",parents:["old","fix"]},
+      {id:"fix",parents:["old"]},{id:"old",parents:[]}
+    ]}}
+  });
+  const data=layout(graphItems(),true);
+  assert.deepEqual(Array.from(data.rows,n=>n.item.id),["head","b","a","base","fix","old"]);
+  assert.deepEqual(Array.from(data.rows,n=>n.lane),[0,2,1,0,1,0]);
+  assert.equal(data.lanes,3);
+  const path=relatives(data.rows[1],"children");
+  assert.ok(path.has(3) && path.has(5) && !path.has(2));
+  for (const e of data.edges) {
+    assert.ok(e.from.row<e.to.row);
+    for (const n of data.rows.slice(e.from.row+1,e.to.row)) assert.notEqual(n.lane,e.lane);
+  }
+});
+
+test("the horizontal map keeps HEAD on the right, fits narrow screens and escapes SVG labels",()=>{
+  const asset=name=>readFileSync(new URL("../dashboard/"+name,import.meta.url),"utf8");
+  const commits=[
+    ["head",["base","fix"]],["fix",["base"]],["base",["start","feature"]],
+    ["feature",["start"]],["start",[]]
+  ].map(([id,parents])=>({id,parents,title:"</title><script>unsafe</script>"}));
+  const project={git:{commits},changes:[],docs:[],generated:"2026-01-01"};
+  const {layout,graphItems,rails}=runInNewContext(asset("graph.js")+"\n"+asset("app.js")+"\n;({layout,graphItems,rails})",{
+    project,location:{hash:"#git"},document:{addEventListener(){},querySelector:()=>({})}
+  });
+  const git=layout(graphItems(),true);
+  const map=rails(git,320,0,true);
+  assert.match(map,/width="320"/);
+  assert.doesNotMatch(map,/<script>|NaN/);
+  assert.match(map,/&lt;script&gt;/);
+  const points=svg=>Array.from(svg.matchAll(/translate\((\d+) (\d+)\)/g),m=>[+m[1],+m[2]]);
+  const coords=points(map);
+  assert.equal(coords.length,commits.length);
+  assert.ok(coords.every(([x],i)=>!i || x<coords[i-1][0]));
+  assert.ok(coords[1][1]<coords[0][1] && coords[3][1]>coords[0][1]);
+  const tasks=layout([{id:"first"},{id:"second",after:["first"]}]);
+  const [a,b]=points(rails(tasks,800,1,false));
+  assert.ok(a[0]<b[0]);
 });
 
 test("an unreleased prerequisite blocks claims and a failed sibling leaves independent results intact",async t=>{

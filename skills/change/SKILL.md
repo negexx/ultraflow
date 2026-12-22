@@ -13,14 +13,16 @@ Run `node "<CLI>"` followed by the commands below from the target project root. 
 
 ```
 change new exports --title "Download a filtered report" --milestone reporting
-change criterion exports rows --title "The download includes only matching records"
+change criterion exports rows --title "The download includes only matching records" --check "node --test test/integration.mjs"
 change task exports filter --title "Apply filters to the export" --check "node --test test/filters.mjs" --covers rows --file src/filter.mjs --file test/filters.mjs
 change task exports download --title "Download the filtered file" --covers rows --after filter --check "node --test test/export.mjs" --file src/export.mjs --file test/export.mjs
 change status exports
 ```
 
+Use `change decision ID KEY --status open|accepted|deferred|superseded --note TEXT` for a durable decision, including the source and rationale. Update the same key as the ruling changes. Link only relevant ones to tasks via `--decision ID/KEY`. Open questions block approval. Accepted rulings in another change can be reused. Save deferred alternatives without linking them as prerequisites.
+
 For critical work, show the plan to the user. After their yes, run `change approve ID --note "who approved, and what"`. No task starts before it, and a new task, criterion or check withdraws it. Never record an approval the user did not give.
 
 4. Maintain exactly one task state in .ultraflow/changes/ID.json via the CLI. Keep long rationale and paths in docs/plans/ID.md. Commit the record with project changes when authorized. Never put secrets in notes. A local change satisfies issue tracking unless a remote issue is requested. For remote tracking use github sync, which reuses an issue for the change. Avoid a second tracker create.
 5. Capture small choices with `change decision ID --note "choice, reason and consequence"`. For corrected requirements revise the delta, update the plan, and reopen affected tasks with `change reopen ID TASK --note "why"`. Descendants and the review become pending. Check coverage again.
-6. After verification and review, commit the work, then `change review ID --evidence "reviewer, checks, risks and rollback"`. Critical work also needs `--branch-review "the branch-reviewer's verdict"`. The review is bound to the current commit: after it, only files under .ultraflow/changes/ may change before shipping. The text is still a human or agent attestation. When accepted for release, reconcile the delta into docs/specs/CAPABILITY.md, link release and ADRs, then `change archive ID --note "spec path and release reference"`. Archived records remain searchable. Use a new change for subsequent behavior.
+6. Run project checks, commit the integrated work when authorized, then run each declared criterion through `verify ID CRITERION -- executable args`. Obtain independent review of the final code and evidence. Record `change review ID --evidence "reviewer, checks, risks and rollback"`. Critical work also needs `--branch-review VERDICT --counterexamples "independent cases attempted and results"`. The review is bound to the current commit: after it, only files under .ultraflow/changes/ may change before shipping. The text is still a human or agent attestation. When accepted for release, reconcile the delta into docs/specs/CAPABILITY.md, link release and ADRs, then `change archive ID --note "spec path and release reference"`. Archived records remain searchable. Use a new change for subsequent behavior.

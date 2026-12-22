@@ -4,7 +4,7 @@ function elapsed(task) {
 }
 function duration(ms) {
   const seconds=Math.max(0,Math.floor((Date.now()-ms)/1000));
-  return Math.floor(seconds/60)+":"+pad(seconds%60)+" · ";
+  return Math.floor(seconds/60)+":"+pad(seconds%60);
 }
 
 function refreshDialog() {
@@ -31,25 +31,16 @@ function refreshDialog() {
 
 function updateDashboard(data) {
   const scroll=[scrollX,scrollY], queueScroll=$(".queue-list")?.scrollLeft;
-  const canvas=$(".canvas"), position=canvas && [canvas.scrollLeft,canvas.scrollTop];
-  const vertex=$('.vertex[aria-pressed="true"]');
-  const current=vertex && graphData.nodes[+vertex.dataset.node].item.id;
-  const scale=canvas && +$(".canvas svg").getAttribute("width")/graphData.width;
-  const focus=document.activeElement;
-  const anchor=focus.id==="scope"?"#scope":focus.matches(".queue select")?".queue select":
-    focus.matches(".vertex")?'.vertex[aria-pressed="true"]':focus.dataset?.view?'nav [aria-current]':null;
-  for (const key of ["changes","docs","skipped","github","generated"]) if (Object.hasOwn(data,key)) project[key]=data[key];
+  const focused=document.activeElement;
+  const anchor=focused.matches(".vertex")?".vertex.picked":focused.id==="scope"?"#scope":
+    focused.matches(".queue select")?".queue select":focused.dataset?.view?"nav [aria-current]":
+    focused.dataset?.mode?'[data-mode="'+focused.dataset.mode+'"]':focused.hasAttribute("data-trace")?"[data-trace]":null;
+  for (const key of ["changes","docs","skipped","github","git","generated"]) if (Object.hasOwn(data,key)) project[key]=data[key];
   indexProject();
   if (graphScope && !selectedChange(graphScope)) graphScope="";
+  if (!selectedChange(selected)) selected=(active[0]||changes[0])?.id;
   draw();
-  if (canvas && $(".canvas")) {
-    const svg=$(".canvas svg");
-    svg.setAttribute("width",graphData.width*scale);
-    svg.setAttribute("height",graphData.height*scale);
-    const i=graphData.nodes.findIndex(n=>n.item.id===current);
-    if (i>=0) inspect(i,false);
-    $(".canvas").scrollTo(...position);
-  }
+
   if (queueScroll && $(".queue-list")) $(".queue-list").scrollLeft=queueScroll;
   refreshDialog();
   if (anchor) $(anchor)?.focus({preventScroll:true});

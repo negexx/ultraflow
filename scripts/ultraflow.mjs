@@ -9,9 +9,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadModels } from "../lib/config.mjs";
-import { classify } from "../lib/modes.mjs";
+import { discover } from "../lib/project.mjs";
 import { hasGitHubRemote, detectTracker, ensureAndCreate } from "../lib/tracker.mjs";
-import { change, runCheck } from "../lib/changes.mjs";
+import { change, changes, runCheck, verify } from "../lib/changes.mjs";
 import { github } from "../lib/github.mjs";
 import { dashboard } from "../lib/dashboard.mjs";
 import { scaffold } from "../lib/scaffold.mjs";
@@ -19,7 +19,7 @@ import { sessionContext } from "../lib/session.mjs";
 
 const readStdin = () => readFileSync(0, "utf8");
 
-function modes(args) {
+function modes(args, full=false) {
   const { values } = parseArgs({
     args,
     strict: true,
@@ -29,7 +29,10 @@ function modes(args) {
       override: { type: "string" },
     },
   });
-  return classify({ text: values.text, paths: values.path, override: values.override });
+  const result=discover(process.cwd(),{text:values.text,paths:values.path,override:values.override},full?changes(process.cwd()):[]);
+  if (full) return result;
+  const {mode,reasons,use,flow}=result;
+  return {mode,reasons,use,flow};
 }
 
 function tracker(args) {
@@ -112,9 +115,11 @@ function scaffoldCmd(args) {
 
 const COMMANDS = {
   modes,
+  project: args=>modes(args,true),
   tracker,
   change,
   check: runCheck,
+  verify,
   "--help": () => readFileSync(new URL("../docs/cli.md", import.meta.url), "utf8"),
   github,
   dashboard,
@@ -125,7 +130,7 @@ const COMMANDS = {
 try {
   const [command = "--help", ...rest] = process.argv.slice(2);
   if (!Object.hasOwn(COMMANDS, command)) {
-    throw new Error("usage: ultraflow <modes|tracker|change|check|dashboard|github|scaffold|session> ...");
+    throw new Error("usage: ultraflow <project|modes|tracker|change|check|verify|dashboard|github|scaffold|session> ...");
   }
   const result = COMMANDS[command](rest);
   const text = typeof result === "string" ? result : `${JSON.stringify(result, null, 2)}\n`;
