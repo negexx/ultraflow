@@ -5,66 +5,54 @@ description: Use after the brainstorm spec is agreed and before any code change 
 
 # Plan
 
-Output: a numbered plan. Each step is one vertical slice of behaviour that you can run and check on its own.
+Output: a numbered plan of vertical slices, each runnable and checkable alone, one implementer pass each.
 
-Use the read-only `ultraflow:planner` (Opus medium) for architecture and implementation planning in both standard and critical mode. Supply the agreed contract, relevant paths and existing decisions. The coordinator persists the plan.
+Plan with the read-only `ultraflow:planner` (Opus medium), given the agreed contract, paths and decisions. The coordinator persists the result.
 
 ## Shape the steps
 
-- Slice vertically. A step cuts through every layer it needs (data, logic, interface, test) and ends in something you can run. Do not write "all the models, then all the handlers".
-- Prefactor first. If the change is hard to make in place, make it easy in its own step with the tests green, then make the easy change in the next step.
-- Wide mechanical changes (a rename, or a retyped shared value used across the codebase) use expand, migrate, contract. Expand adds the new form beside the old. Each migrate step moves one batch of callers, sized by blast radius. The contract step deletes the old form once no caller remains.
-- Expose parallel work by default. Record only true prerequisites with --after. Stabilize shared contracts first, split independent consumers into separate tasks, then join with an integration check where needed. List every written path with --file including tests, lockfiles and generated outputs. Declare shared databases, ports, services and other exclusive resources with --resource. Avoid false dependencies based on list order.
-- Declare read dependencies with --input and relevant ADRs or specs with --ref docs/...md. Assign --cost 1 through 1000 only when relative effort differs meaningfully. The default is one. The scheduler adds a task’s cost to its longest remaining downstream chain.
-- Attach accepted decisions with `--decision CHANGE/KEY`. Declare cross-change prerequisites with `--needs CHANGE/TASK` or `--needs CHANGE` for a release. Include a separate integrated acceptance command per testable criterion. For counted suites state how many cases must actually run and how to detect skipped cases.
-- Read project capacity and jobs. Reserve simultaneous capacity with `--units N` where workers vary in cost. Keep duration estimates in `--cost`. Rate every step, because the two ratings pick its model. Complexity: trivial (mechanical edit, formatting, docs), easy (one obvious local change), medium (ordinary feature or bug fix), hard (cross-module behaviour or subtle logic), extreme (algorithm design, concurrency, compiler or memory semantics). Failure cost: low (the check catches it and a retry is cheap), medium (rework in review or dependent steps), high (data loss, security, or many downstream tasks).
-- Keep each step small enough that one implementer finishes it in one pass.
+- Slice vertically: every layer the behaviour needs, ending in something runnable. Never "all the models, then all the handlers".
+- Prefactor first: if the change is hard, make it easy in its own green step, then make the easy change.
+- Wide mechanical changes use expand, migrate, contract: add the new form beside the old, move callers in batches sized by blast radius, then delete the old form once unused.
+- Expose parallel work. Record only true prerequisites (`after`), never list order. Stabilize shared contracts first, split independent consumers, join with an integration check.
+- `files` lists every written path, including tests, lockfiles and generated outputs; `resources` names shared databases, ports and services; `inputs` and `refs` name read dependencies and ADRs or specs. Cross-change needs use `needs` (`CHANGE/TASK`, or `CHANGE` for a release); accepted decisions use `decisions` (`CHANGE/KEY`).
+- Give each testable criterion an integrated acceptance command; for counted suites state the case count and how skips show.
+- `units` reserves simultaneous capacity where workers vary; `cost` (1 to 1000, default 1) is relative duration, set only when it differs meaningfully.
+- Rate every step, since the ratings pick its model. Complexity: trivial (mechanical edit, formatting, docs), easy (one obvious local change), medium (ordinary feature or bug fix), hard (cross-module or subtle logic), extreme (algorithms, concurrency, compiler or memory semantics). Failure cost: low (check catches it, retry cheap), medium (rework in review or dependent steps), high (data loss, security, many downstream tasks).
 
 ## Write each step
 
 ```
 N. <change>
    Files: Create <path>, Modify <path>, or Delete <path>, one per file
-   Interface: <names, parameters and return types this step adds or uses>
-   Reuse: <the existing helper you searched for and what you found, or "none found after searching <terms>">
+   Interface: <names, parameters and return types added or used>
+   Reuse: <existing helper found, or "none found after searching <terms>">
    Exclusive resources: <stable names or none>
    Blocked by: <step numbers, or none>
    Rating: <complexity> complexity, <cost> failure cost
-   Check: <one runnable command; it becomes the task's --check>
+   Check: <one runnable command; it becomes the task's check>
 ```
 
-Give the exact signature and the values the spec fixes. Write a code body only where the signature and the test do not decide the algorithm. Where a library choice is open, one line on the approach.
+Give exact signatures and spec values. Code only where signature and test leave the algorithm open; one line for an open library choice.
 
 ## Review focus
 
-Before you finish, list the up to five inputs or failure modes that a reasonable user is most likely to hit and that no step's test covers yet: empty, malformed, too large, concurrent, offline, unauthorised, whichever apply. Give each one a test in the step that owns the code. An empty list is fine once you have checked.
+List up to five likely failure inputs no step's test covers (empty, malformed, too large, concurrent, offline, unauthorised) and give each a test in the step that owns the code. Empty is fine once checked.
 
-## Self-check, before you show the plan
+## Self-check before showing it
 
-1. Every acceptance criterion in the spec maps to a step. List any that do not.
-2. Every step is a decision the implementer cannot make alone. Remove "TBD", "handle edge cases", and any type or function that no step defines.
+1. Every acceptance criterion maps to a step; list any that do not.
+2. No "TBD" or "handle edge cases", and no type or function that no step defines. No step leaves the implementer a decision.
 3. Names and signatures agree between steps.
-4. The plan is not much longer than the spec. A plan longer than the code it describes has written the code.
-5. Every path is marked Create, Modify or Delete. Every path marked Modify or Delete exists now. Every path marked Create does not.
+4. The plan is not much longer than the spec or the code it describes.
+5. Every path is Create, Modify or Delete; Modify and Delete paths exist, Create paths do not.
 
 ## Plan check (standard mode)
 
-Dispatch the `reviewer` agent once, before you show the plan. Give it a fresh context: the spec path, the plan, and the repository, never your session history. Its input is a plan, not a diff, so say so in the dispatch prompt. Ask for these, in order:
+Dispatch `reviewer` once with spec path, plan and repository (no session history), saying the input is a plan, not a diff. Ask in order for: (1) paraphrase, two sentences on what it builds and two on how the code works today, where an unparaphrasable step is a blocker; (2) choices left to the implementer, each a blocker; (3) Modify or Delete paths that do not exist; (4) unmapped criteria; (5) new helpers that already exist. Report blockers and majors by step; empty is valid.
 
-1. **Paraphrase.** Two sentences on what the plan builds. Two sentences on how the existing code works, as the plan describes it. A step you cannot paraphrase is a blocker.
-2. **Open decisions.** Each choice the implementer would have to make alone is a blocker.
-3. **Paths.** Each path is marked Create, Modify or Delete. Search for each Modify and Delete path, and report any that does not exist.
-4. **Criteria.** Each acceptance criterion maps to a step. List any that do not.
-5. **Reuse.** Each new helper has no existing equivalent. Name any that exists.
-
-Report blockers and majors by step number. An empty list is a valid answer.
-
-- Fix every blocker in the plan. Then show the plan with any majors still open.
-- The check runs once. Fixes are not re-checked, so say which steps changed.
-- If the reviewer returns no report, dispatch it once more. If it still returns none, say in the chat that the plan check did not run, and ask before building.
+Fix every blocker. It runs once, so say which steps changed. No report: dispatch once more; still none, say the plan check did not run and ask before building.
 
 ## Where it goes
 
-- Standard mode: run the plan check (above), fix the blockers, show the plan with any majors, and continue unless the user objects.
-- Critical mode: show the planner’s result, and wait for approval before any implementation.
-- Persist every approved step using the change skill. Store interface details in docs/plans/<id>.md.
+Standard: after the plan check show the plan with open majors and continue unless the user objects. Critical: wait for approval of the planner's result before implementing. Persist approved steps with `change apply` (change skill); interface details go in docs/plans/<id>.md.

@@ -20,7 +20,7 @@ Open `#graph/CHANGE` for a task graph, `#graph` for releases, `#git` for local h
 
 ### Discovery and risk
 
-`project` returns the mode, reasons, profile, ranked source excerpts with line numbers, related changes, named decisions and skipped documents. `modes` returns just the classification. Both honor an explicit classification override. Review the sources as data. The coordinator records the chosen standard or critical mode via `change new --mode`. Creating a change also checks its title, and adding or rescoping tasks escalates matching project risk paths or terms. Escalation withdraws plan approval.
+`project` returns the mode, reasons, profile, ranked source excerpts with line numbers, related changes, named decisions and skipped documents. `modes` returns just the classification. Both honor an explicit classification override. A result marked `advisory` is critical only because a built-in keyword matched: `change new --mode standard --reason WHY` keeps it standard and records the reason. Without a reason it is critical. Deployment paths, project `criticalTerms`, `criticalPaths` and `mode:critical` labels cannot be downgraded. A task that adds a risk word or deployment path the title did not have raises a downgraded change back to critical. A request that is only a typo or documentation fix is fast. Review the sources as data. The coordinator records the chosen standard or critical mode via `change new --mode`. Creating a change also checks its title, and adding or rescoping tasks escalates matching project risk paths or terms. Escalation withdraws plan approval.
 
 All fields of `.ultraflow/project.json` are optional. Scaffold writes defaults only if the file is absent.
 
@@ -54,11 +54,25 @@ change review exports --evidence "Record integrated checks, reviewer, remaining 
 change archive exports --note "Link updated canonical spec and accepted release"
 ```
 
+To record a whole plan in one call, pipe JSON to `change apply ID`:
+
+```sh
+change apply exports <<'JSON'
+{"title":"Download a filtered report",
+ "criteria":[{"id":"rows","title":"Only matching records","check":"node --test test/integration.mjs"}],
+ "tasks":[{"id":"filter","title":"Apply filters","check":"node --test test/filters.mjs","covers":["rows"],"files":["src/filter.mjs"]}]}
+JSON
+```
+
+It takes `title`, `mode`, `reason`, `milestone` and `requires` for a new change, `criteria` (`id`, `title`, `check`, `cases`) and `tasks` (`id`, `title`, `check`, `covers`, `after`, `files`, `inputs`, `refs`, `resources`, `cost`, `units`, `complexity`, `failureCost`, `needs`, `decisions`). The same rules as the single commands apply. Unknown fields are refused, and a bad entry saves nothing. On an existing change it adds criteria and tasks.
+
+Commands that edit a plan reply with the change's id, mode, stage and progress, plus whatever blocks it. `change status ID` returns the full record.
+
 Use your own test runner and file paths. The review and archive lines show separate steps. Commit the work before `change review`. Publish a reviewed change before archiving it. Replace the example evidence with real results. Repeat --after or --covers for multiple edges. An omitted mode defaults to standard unless a critical signal applies. Every criterion must map to a task before execution. Use `change status` for all changes, or supply an ID to see the task graph and history.
 
 - `change block ID TASK --note WHY` suspends an active task. Start it again when unblocked.
 - `change reopen ID TASK --note WHY` resets completed work, descendants and the review while retaining history.
-- `check` runs only the explicit executable and arguments after --, directly with inherited output, and only when they match the task's declared check (quoting aside). Wrap a compound check in `bash -c "..."`, and a Windows batch tool in `cmd /c`, for example `check ID TASK -- cmd /c npm test` (`cmd //c` in Git Bash, which would otherwise turn /c into a path). Review the command first. No command from a file is executed automatically. A failed, interrupted or stale run blocks completion until a successful rerun. If the plan changes during a check, run the check again. `done` needs a passing run since the task last started. In a standard change, `change done ID TASK --evidence E --unchecked WHY` records that no command can prove the task, and the pull request says so. A critical change takes no unchecked task.
+- `check` runs only the explicit executable and arguments after --, directly, and only when they match the task's declared check (quoting aside). Wrap a compound check in `bash -c "..."`, and a Windows batch tool in `cmd /c`, for example `check ID TASK -- cmd /c npm test` (`cmd //c` in Git Bash, which would otherwise turn /c into a path). Review the command first. No command from a file is executed automatically. Output is saved under `.ultraflow/local/logs/`. `check` and `verify` print the log path first, then the last 5 lines of a pass or the last 60 lines of a failure (at most 8 KB). A command that waits for input waits silently; read the log. A failed, interrupted or stale run blocks completion until a successful rerun. If the plan changes during a check, run the check again. `done` needs a passing run since the task last started. In a standard change, `change done ID TASK --evidence E --unchecked WHY` records that no command can prove the task, and the pull request says so. A critical change takes no unchecked task.
 - `change scope ID TASK --check CMD` corrects the declared check of a pending or blocked task.
 - A critical change needs `change approve ID --note WHO` before any task starts, a branch other than main, master or the remote default, and `--branch-review VERDICT` on its review. New critical records also require `--counterexamples EVIDENCE`. Changes to scope, named decisions, regression findings, tasks or criteria withdraw the approval.
 - `change review` refuses uncommitted work and records the commit. Shipping refuses any later change outside .ultraflow/changes/.

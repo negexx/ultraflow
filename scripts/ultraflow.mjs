@@ -31,8 +31,8 @@ function modes(args, full=false) {
   });
   const result=discover(process.cwd(),{text:values.text,paths:values.path,override:values.override},full?changes(process.cwd()):[]);
   if (full) return result;
-  const {mode,reasons,use,flow}=result;
-  return {mode,reasons,use,flow};
+  const {mode,advisory,reasons,use,flow}=result;
+  return {mode,advisory,reasons,use,flow};
 }
 
 function tracker(args) {
@@ -113,11 +113,24 @@ function scaffoldCmd(args) {
   return report.map((r) => `${r.action.padEnd(24)} ${r.path}`).join("\n");
 }
 
+// Replies that are read for their content. Every other change action only needs to say where things stand.
+const FULL_REPLY = new Set(["status","batch","brief","impact","recover","worker"]);
+const BLOCKERS = ["nextBatch","unmapped","waitingFor","waitingTasks","openDecisions"];
+
+function changeCmd(args) {
+  const meta = {};
+  const result = change(args, process.cwd(), readStdin, meta);
+  if (FULL_REPLY.has(meta.action) || meta.refill) return result;
+  const {id,mode,stage,done,total} = result;
+  const blockers = BLOCKERS.filter(k => Object.keys(result[k]).length).map(k => [k, result[k]]);
+  return {id,mode,stage,done,total,...Object.fromEntries(blockers)};
+}
+
 const COMMANDS = {
   modes,
   project: args=>modes(args,true),
   tracker,
-  change,
+  change: changeCmd,
   check: runCheck,
   verify,
   "--help": () => readFileSync(new URL("../docs/cli.md", import.meta.url), "utf8"),
